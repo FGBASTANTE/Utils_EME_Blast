@@ -1,0 +1,43 @@
+# ==============================================================================
+# RECORDATORIO ANTES DE EJECUTAR ESTE WORKFLOW:
+# 1. Ve a Settings > Branches en este repositorio.
+# 2. En la regla de protección de "main", haz clic en "Edit".
+# 3. Marca la casilla "Allow force pushes" (selecciona "Everyone") y guarda.
+# 4. Ejecuta este Action desde la pestaña "Actions" > "Run workflow".
+# 5. Al terminar, vuelve a Settings > Branches y desmarca "Allow force pushes".
+# ==============================================================================
+
+name: Borrar carpeta del historial
+
+on:
+  workflow_dispatch:
+    inputs:
+      carpeta:
+        description: 'Nombre o ruta exacta de la carpeta a eliminar (ej. Libro_Texto)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  limpiar-historial:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar repositorio completo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Instalar git-filter-repo
+        run: pip install git-filter-repo
+
+      - name: Eliminar carpeta del historial
+        run: |
+          git filter-repo --path "${{ github.event.inputs.carpeta }}/" --invert-paths --force
+
+      - name: Subir historial limpio (Force Push)
+        run: |
+          git remote add origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@https://github.com{{ github.repository }}.git
+          git push --force --all
+          git push --force --tags
