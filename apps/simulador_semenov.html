@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Modelo de explosión térmica de Semenov</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#171B1F;color:#fff;font-family:Calibri,Carlito,"Segoe UI",sans-serif;font-size:20px;padding:16px 36px}
+h1{font-size:34px;margin:0 0 4px}p{margin:0;color:#D5D9DC}main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(360px,1.7fr);gap:40px;margin-top:14px}
+label{display:block;margin-bottom:10px}label span{display:flex;justify-content:space-between;gap:12px}label b{color:#F59E0B;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;accent-color:#F59E0B}button{font:inherit;font-weight:700;padding:10px 18px;border:2px solid #F59E0B;background:none;color:#fff;border-radius:4px;cursor:pointer;margin:0 8px 8px 0}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#res{font-size:40px;font-weight:700;line-height:1.1;margin:10px 0 4px}#det{font-size:22px;min-height:108px}
+svg{width:100%;height:auto;display:block}text{fill:#fff;font-size:17px}.nota{font-size:17px;margin:8px 0}
+@media(max-width:760px){body{padding:20px}main{grid-template-columns:1fr;gap:20px}}
+</style></head><body>
+<h1>¿Se detiene o se acelera?</h1><p>Modelo de Semenov para la pentrita. Predice primero, cambia un solo parámetro y comprueba.</p>
+<main><section>
+<label><span>Temperatura exterior, Tp <b id="vt"></b></span><input id="t" type="range" min="100" max="220" step="1"></label>
+<label><span>Diámetro, respecto al de la muestra <b id="vn"></b></span><input id="n" type="range" min="0" max="3" step="0.1"></label>
+<div aria-live="polite"><div id="res"></div><p id="det"></p></div>
+<button id="a">Muestra a 190 °C</button><button id="b">Misma temperatura, diámetro × 10</button><button id="c">Volver al ejemplo</button>
+<p class="nota">Orden cero, Ea = 174 kJ/mol. Referencia: la muestra del ensayo, crítica a 196 °C. Con la misma forma, s/v es inversamente proporcional al diámetro. Se supone k constante y temperatura uniforme. Cálculo orientativo para clase: no sirve para fijar límites de seguridad.</p>
+</section><section><svg id="g" viewBox="0 0 800 520" role="img" aria-label="Curva de calor generado y recta de calor perdido frente a la temperatura del explosivo"></svg></section></main>
+<script>
+const $=i=>document.getElementById(i),R=8.314,E=174000,K0=273.15,f=(x,n=0)=>x.toLocaleString('es-ES',{minimumFractionDigits:n,maximumFractionDigits:n});
+let T0=475;for(let i=0;i<60;i++)T0=469.15+R*T0*T0/E;const s0=E/(R*T0*T0);
+const gen=T=>Math.exp(-E/R*(1/T-1/T0));
+// n, diámetro relativo (s/v relativa = 1/n): la pendiente de pérdidas es s0/n. Punto de tangencia: gen(Tc)*E/(R*Tc^2)=s0/n
+function crit(n){let a=300,b=520;for(let i=0;i<80;i++){const m=(a+b)/2;gen(m)*E/(R*m*m)>s0/n?b=m:a=m}return{Tc:a,Tp:a-R*a*a/E}}
+function eq(Tp,n,Tc){let a=Tp,b=Tc;for(let i=0;i<80;i++){const m=(a+b)/2;gen(m)>s0/n*(m-Tp)?a=m:b=m}return a}
+function upd(){const tp=+$('t').value,n=10**+$('n').value,c=crit(n),Tp=tp+K0,ok=Tp<c.Tp;$('vt').textContent=f(tp)+' °C';$('vn').textContent='× '+f(n,n<10?1:0)+(n>1?' (s/v ÷ '+f(n,n<10?1:0)+')':'');
+const Te=ok?eq(Tp,n,c.Tc):null;$('res').textContent=ok?'Se detiene':'Se acelera';$('res').style.color=ok?'#8FC1DA':'#F59E0B';
+$('det').textContent=ok?`Equilibrio estable a ${f(Te-K0,1)} °C. Para este tamaño, la temperatura exterior crítica es de ${f(c.Tp-K0)} °C.`:`El calor generado supera siempre al perdido. Para este tamaño, la temperatura exterior crítica es de ${f(c.Tp-K0)} °C.`;
+const x0=Math.min(tp,c.Tp-K0)-10,x1=c.Tc-K0+14,ym=gen(c.Tc)*2.6,X=t=>60+(t-x0)/(x1-x0)*720,Y=q=>460-q/ym*430;let d='',o='';
+for(let i=0;i<=160;i++){const t=x0+(x1-x0)*i/160,q=gen(t+K0);if(q<=ym)d+=(d?'L':'M')+X(t).toFixed(1)+' '+Y(q).toFixed(1)}
+const L=(p,col,ds)=>{const te=Math.min(x1,p+ym/(s0/n));return te>p?`<line x1="${X(p)}" y1="${Y(0)}" x2="${X(te)}" y2="${Y((te-p)*s0/n)}" stroke="${col}" stroke-width="${ds?2:4}" ${ds?'stroke-dasharray="8 7"':''}/>`:''};
+const st=(x1-x0)>60?20:10;for(let t=Math.ceil(x0/st)*st;t<=x1;t+=st)o+=`<text x="${X(t)}" y="486" text-anchor="middle">${t}</text><line x1="${X(t)}" x2="${X(t)}" y1="460" y2="466" stroke="#D5D9DC"/>`;
+o+=`<line x1="60" y1="460" x2="780" y2="460" stroke="#D5D9DC" stroke-width="1.5"/><text x="420" y="513" text-anchor="middle">Temperatura del explosivo (°C)</text>`;
+o+=L(c.Tp-K0,'#D5D9DC',1)+L(tp,'#8FC1DA')+`<path d="${d}" fill="none" stroke="#F59E0B" stroke-width="4"/>`;
+if(ok)o+=`<circle cx="${X(Te-K0)}" cy="${Y(gen(Te))}" r="9" fill="#fff"/>`;
+o+=`<g font-weight="700"><rect x="72" y="22" width="26" height="5" fill="#F59E0B"/><text x="108" y="31">Calor generado</text><rect x="72" y="50" width="26" height="5" fill="#8FC1DA"/><text x="108" y="59">Calor perdido</text><rect x="72" y="79" width="26" height="2" fill="#D5D9DC"/><text x="108" y="87">Pérdidas en el caso crítico</text></g>`;$('g').innerHTML=o}
+const set=(t,n)=>{$('t').value=t;$('n').value=n;upd()};$('t').oninput=$('n').oninput=upd;$('a').onclick=()=>set(190,0);$('b').onclick=()=>set(190,1);$('c').onclick=()=>set(188,0);set(188,0);
+</script></body></html>

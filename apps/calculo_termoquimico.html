@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cálculo termoquímico de explosivos</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#171B1F;color:#fff;font-family:Calibri,Carlito,"Segoe UI",sans-serif;font-size:18px;line-height:1.3;padding:14px 36px 24px;color-scheme:dark}
+h1{font-size:30px;line-height:1.1;margin:0 0 4px}h2{font-size:21px;margin:0 0 6px}p{margin:0;color:#D5D9DC}[hidden]{display:none!important}
+button,select,input{font:inherit}button{font-weight:700;padding:6px 14px;border:2px solid #F59E0B;background:none;color:#fff;border-radius:4px;cursor:pointer}button[aria-pressed=true],button[aria-selected=true]{background:#F59E0B;color:#171B1F}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+select,input[type=number],input[type=text]{background:#23292E;color:#fff;border:1px solid #6B747B;border-radius:4px;padding:4px 8px;width:100%;min-width:0}input[type=number]{text-align:right;font-variant-numeric:tabular-nums}input[readonly]{border-style:dashed;color:#F59E0B}
+input[type=range]{width:100%;height:28px;accent-color:#F59E0B;margin:0}
+.tabs,.b{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}main{display:grid;grid-template-columns:minmax(400px,1fr) minmax(420px,1.25fr);gap:16px 40px}main>*{min-width:0}
+.fila{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:6px 10px;align-items:center;margin-bottom:6px}.dos{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 16px;margin-bottom:8px}.et{display:block;color:#D5D9DC;font-size:16px;margin-bottom:2px}
+.li{display:grid;grid-template-columns:minmax(0,1fr) 92px 78px 36px;gap:8px;align-items:center;margin-bottom:6px}.cab h2{margin:0}.cab h2:last-child{grid-column:2/3;white-space:nowrap}.li button{padding:4px 0}.li input,#rho{text-align:right}.ch{display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer;margin:2px 0 6px}.ch input{width:22px;height:22px;accent-color:#F59E0B;margin:0}
+.sec{border-top:2px solid #454C52;padding-top:8px;margin-top:10px}
+#suma{font-weight:700}#av{min-height:24px}#av p{border-left:4px solid #F59E0B;padding-left:10px;margin:6px 0;color:#fff}
+.k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 16px;margin:4px 0 10px}.k div{color:#D5D9DC;font-size:16px}.k b{display:block;font-size:27px;color:#fff;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:17px}th,td{text-align:right;padding:3px 0 3px 12px;border-bottom:1px solid #454C52;font-weight:400}th:first-child,td:first-child{text-align:left;padding-left:0}thead th{font-weight:700;vertical-align:bottom}td b{color:#fff}.u{color:#D5D9DC}
+.wrap{overflow-x:auto}.wrap table{font-size:16px;white-space:nowrap}.nota{font-size:16px;margin-top:8px}
+#gs{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:20px 32px;margin-top:12px}.g{position:relative;min-width:0}.g h3{font-size:18px;margin:0}.g svg{display:block;width:100%;height:auto;touch-action:pan-y}text{fill:#D5D9DC;font-size:15px}.ley{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:16px;color:#D5D9DC;min-height:23px}.ley i{display:inline-block;width:16px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.tip{position:absolute;pointer-events:none;background:#23292E;border:1px solid #6B747B;border-radius:4px;padding:5px 10px;font-size:16px;white-space:nowrap;z-index:2}
+ol,ul{margin:6px 0;padding-left:22px;color:#D5D9DC}li{margin-bottom:5px}
+.rt{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(150px,1fr);gap:16px 32px;align-items:start}sub,sup{line-height:0}
+@media(max-width:900px){body{padding:16px}main{grid-template-columns:minmax(0,1fr)}.k{grid-template-columns:1fr 1fr}#gs{grid-template-columns:minmax(0,1fr)}}@media(max-width:520px){.li{grid-template-columns:minmax(0,1fr) 58px 56px 30px;gap:6px}.li button{font-size:16px}.cab h2{font-size:18px}#suma{flex-basis:100%!important}.rt,.dos,.tres{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<h1>Cálculo termoquímico de explosivos</h1><p>Versión web de la hoja Pract_Termo: características teóricas según la norma UNE 31.002. Programa de uso exclusivo docente. Fernando García Bastante, Universidad de Vigo.</p>
+<div class="tabs" role="tablist"><button role="tab" id="t0" aria-controls="p0">Cálculo</button><button role="tab" id="t1" aria-controls="p1">Compendio y gráficas</button><button role="tab" id="t2" aria-controls="p2">Ingredientes y método</button></div>
+<main id="p0" role="tabpanel" aria-labelledby="t0"><section>
+<label class="ch"><input type="checkbox" id="cg"> <span>Cargar una composición ya hecha</span></label>
+<div id="car0" hidden><div class="b" style="margin:4px 0 8px;flex-wrap:nowrap"><select id="ej" aria-label="Composición que se carga" style="flex:1"></select><button id="qm" hidden>Borrar</button></div><div class="b" style="margin:0 0 8px;align-items:center"><button id="su">Subir un archivo CSV</button><input type="file" id="fi" accept=".csv,text/csv,text/plain" hidden><span class="et" id="fm" role="status" style="margin:0;flex:1">Sirve el CSV que descarga esta app.</span></div></div>
+<div class="dos" style="margin:8px 0"><label><span class="et">Nombre del explosivo</span><input type="text" id="nom" placeholder="Nueva composición"></label><label><span class="et">Densidad (kg/m³)</span><input type="text" inputmode="decimal" id="rho" placeholder="p. ej. 1200"></label></div>
+<div class="sec"><div class="li cab"><h2>Ingredientes</h2><h2 style="text-align:right">% en peso</h2></div><div id="cs"></div><p class="nota" style="margin:0">Pulsa «Resto» en el ingrediente que completa el 100 %.</p></div>
+<div class="b" style="align-items:center"><span id="suma" aria-live="polite" style="flex:1"></span><button id="aj">Ajustar a 100 %</button><button id="gc">Guardar composición</button><button id="li">Limpiar</button></div><p id="gm" role="status"></p>
+<div class="sec"><h2>Variar la proporción</h2><label><span class="et">Variable, x</span><select id="vx"></select></label><p class="nota" id="vn"></p>
+<label id="lx"><span class="et" style="display:flex;justify-content:space-between;margin-top:6px"><span id="nx"></span><b id="valx" style="color:#F59E0B"></b></span><input type="range" id="x" min="0" step="0.1"></label></div>
+<div class="sec"><h2>¿Hay carbono sólido en los productos?</h2><div class="b" id="car" style="margin:4px 0"><button data-c="auto">Automático</button><button data-c="0">No (0)</button><button data-c="1">Sí (1)</button></div><p class="nota" id="nc" style="margin:0"></p></div>
+</section><section>
+<div class="k" id="k"></div><div id="av" aria-live="polite"></div>
+<div class="b" style="margin-top:0"><button id="gu">Guardar en el compendio</button><span id="ok" role="status" style="align-self:center"></span></div>
+<div id="res"></div></section></main>
+<section id="p1" role="tabpanel" aria-labelledby="t1" hidden>
+<div class="sec" style="border:0;padding:0;margin:0"><h2>Barrido de la variable x</h2><p id="bd"></p>
+<div class="b" style="align-items:end"><label style="width:120px"><span class="et">Desde (%)</span><input type="number" id="b0" min="0" max="100" step="0.5"></label><label style="width:120px"><span class="et">Hasta (%)</span><input type="number" id="b1" min="0" max="100" step="0.5"></label><label style="width:120px"><span class="et">N.º de puntos</span><input type="number" id="bn" min="2" max="51" value="11"></label><button id="ba">Calcular y añadir</button><button id="cv">Descargar CSV</button><button id="bo">Vaciar el compendio</button></div><p id="bm" role="status"></p></div>
+<div id="hay"><label style="display:block;max-width:360px;margin-top:8px"><span class="et">Eje horizontal de las gráficas</span><select id="ex"></select></label><div id="gs"></div><div class="sec"><h2>Compendio de resultados</h2><div class="wrap" id="tc" tabindex="0" role="region" aria-label="Compendio de resultados"></div></div></div>
+</section>
+<section id="p2" role="tabpanel" aria-labelledby="t2" hidden><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:24px 40px"><div style="min-width:0"><h2>Base de datos de ingredientes, C<sub>a</sub>H<sub>b</sub>N<sub>c</sub>O<sub>d</sub></h2><div class="wrap" id="tb"></div>
+<div class="sec"><h2>Añadir un ingrediente</h2><div class="dos"><label><span class="et">Nombre</span><input type="text" id="i0"></label><label><span class="et">Fórmula, p. ej. C3H5N3O9 o C1H2,18N0O0</span><input type="text" id="i1"></label><label><span class="et">ΔHºf a 298 K (kJ/mol)</span><input type="text" inputmode="decimal" id="i2"></label><label><span class="et">Densidad máxima, TMD (g/cm³), optativa</span><input type="text" inputmode="decimal" id="i3"></label></div><div class="b"><button id="ia">Añadir</button><span id="im" role="status" style="align-self:center"></span></div><p class="nota">Se guardan solo en este navegador.</p></div></div>
+<div style="min-width:0"><h2>Método de cálculo, el de la hoja</h2><ol>
+<li><b>Balance de oxígeno.</b> Se cuentan los moles de cada elemento en 1 kg. El Na y el K forman carbonatos; el Si, SiO₂; el Al, Al₂O₃; el Cl, HCl. El BO cuenta el S como SO₂. El signo es + si BO ≥ 0, − si falta oxígeno y −− si no alcanza ni para pasar todo el carbono a CO y el hidrógeno a H₂O.</li>
+<li><b>Productos.</b> Con BO ≥ 0: CO₂, H₂O, N₂ y O₂. Con BO &lt; 0, el CO, el H₂, el CO₂ y el H₂O salen del equilibrio CO₂ + H₂ ⇌ CO + H₂O, con K₁(T). Si hay carbono sólido, se añade CO₂ + C ⇌ 2 CO, con K₂(T). Si hay azufre, se reparte entre SO₂ y H₂S según SO₂ + 3 H₂ ⇌ H₂S + 2 H₂O.</li>
+<li><b>Calor.</b> Qp = ΣHf(reactivos) − ΣHf(productos); Qv = Qp + n·R·298.</li>
+<li><b>Temperatura de explosión.</b> Es la que cumple Qv = (H<sub>T</sub> − H₂₉₈) − n·R·(T − 298). La hoja la busca con Solver, junto con el CO₂ si BO &lt; 0; aquí se resuelve de forma automática.</li>
+<li><b>Estado C-J.</b> φ = n·√(Qv·M); P<sub>CJ</sub> = 7,614·10⁻¹⁰·φ·ρ₀² (GPa); D = 22,328·√φ·(1 + 1,3·ρ₀/1000) (m/s), con ρ₀ en kg/m³; ρ<sub>CJ</sub> = 1470·q/(1 + 0,05625·q) y γ = (1 + 0,05625·q)/(0,47 − 0,05625·q), con q = ρ₀ en g/cm³.</li>
+<li><b>Presión de explosión.</b> Isentrópica: PeS = γ<sup>γ</sup>/(γ + 1)<sup>γ+1</sup>·ρ₀·D². De Abel: PeH = n·R·T/(1/ρ₀ − α), con covolumen α = 1,1·exp(−0,473·q) l/kg.</li></ol>
+<p>Las entalpías H<sub>T</sub> proceden de polinomios válidos entre 2400 y 5000 K. Fuera de ese intervalo, el resultado es una extrapolación.</p><div class="sec"><h2>Reparto de los productos con BO &lt; 0</h2><p>Las constantes de equilibrio y los balances de materia se resuelven a la vez, a cada temperatura.</p>
+<ul><li><b>K₁(T)</b>, CO₂ + H₂ ⇌ CO + H₂O: K₁ = n(CO)·n(H₂O)/[n(CO₂)·n(H₂)]. La de la hoja.</li>
+<li><b>K₂(T)</b>, CO₂ + C ⇌ 2 CO: K₂ = p(CO)²/p(CO₂). La de la hoja; solo si hay carbono sólido.</li>
+<li><b>K₃(T)</b>, SO₂ + 3 H₂ ⇌ H₂S + 2 H₂O: K₃ = p(H₂S)·p(H₂O)²/[p(SO₂)·p(H₂)³], en bar⁻¹. No está en la hoja; solo si hay azufre. Se calcula con ln K₃ = −ΔG°/(R·T) y los polinomios de la NASA: <span id="vk"></span>.</li>
+<li><b>Presiones parciales</b>, como gas ideal: p = n·ρ₀·R·T·10⁻⁵ (bar), con n en mol/kg y ρ₀ en kg/m³. A más presión se forma más H₂S, porque la reacción pasa de 4 moles a 3.</li></ul>
+<ol><li>Se fija T y se toma como incógnita ξ = n(H₂O)/n(H₂).</li><li>Con ξ salen los repartos: n(CO)/n(CO₂) = K₁/ξ y n(H₂S)/n(SO₂) = K₃·p(H₂)/ξ².</li><li>Los balances de C, H y S dan los moles de cada producto. Con carbono sólido, K₂ y K₁/ξ fijan el CO₂ y el CO, y el resto del carbono queda como C.</li><li>Se ajusta ξ hasta que cuadra el balance de oxígeno.</li><li>Se ajusta T hasta que se cumple la ecuación de la temperatura de explosión.</li></ol>
+<p>Si la mezcla no lleva carbono, no hay CO₂ ni CO y solo se aplica K₃. A miles de bares los gases no son ideales, así que el reparto es aproximado.</p></div><p class="nota"><b>Cambios respecto a la hoja:</b> peso atómico del carbono, 12,011; ΔHºf del dinitrotolueno, −66,4 kJ/mol (2,4-DNT sólido, NIST); ΔHºf del monooleato de sorbitano, −1500 kJ/mol; y sulfato de amonio como ingrediente (ΔHºf = −1180,9 kJ/mol). Con BO ≥ 0, todo su azufre pasa a SO₂ (ΔHºf = −296,83 kJ/mol); con BO &lt; 0 se añade el equilibrio con H₂S (ΔHºf = −20,5 kJ/mol), con gases ideales y datos de la NASA. No se calculan SO₃, S₂ ni sulfatos de Na o K.</p></div></div></section>
+<script>
+// ===== NÚCLEO DE CÁLCULO: reproduce Pract_Termo.xlsb (hoja Clase_1). Entre paréntesis, la celda de la hoja =====
+const PA={C:12.011,H:1.00794,N:14.0067,O:15.9994,Na:22.9898,K:39.102,Si:28.086,Al:26.9815,Cl:35.453,S:32.06}; // (N2:V2); el carbono, corregido (la hoja pone 12,0011)
+const R=8.3145,RH=8.314; // la hoja usa 8,3145 en nRT y 8,314 en las entalpías
+// Base de datos: nombre, fórmula, ΔHºf a 298 K (kJ/mol), densidad máxima teórica (g/cm³) (B4:E28). Dinitrotolueno: −66,4 (2,4-DNT sólido, NIST); la hoja pone −1607,1. Monooleato: −1500 (F. García Bastante); la hoja pone 16,29
+const BASE=[['Celulosa','C6H10N0O5',-960.45],['Diesel','C11H24N0O0',-270.03],['Dinitrotolueno','C7H6N2O4',-66.4],['Nitrato Amónico','C0H4N2O3',-365.6,1.7],['Monooleato de sorbitano','C24H44N0O6',-1500],['Nitroglicerina','C3H5N3O9',-371.1],['Nitrocelulosa (12%N)','C24H31N9O38',-2898.8],['TNT','C7H5N3O6',-63.18,1.64],['RDX','C3H6N6O6',66.95,1.8],['PETN','C5H8N4O12',-531.97714746,1.77],['HMX','C4H8N8O8',74.858306816,1.9],['TATB','C6H6N6O6',-154.312513236,1.895],['HNS','C14H6N6O12',57.657302724,1.74],['Pícrico','C6H3N3O7',-216.288439976,1.7],['Tetryl','C7H5N5O8',33.78885697,1.7],['TNB','C6H3N3O6',-37.202,1.71],['FOX-7','C2H4N4O4',-133.76,1.89],['e-CL-20','C6H6N12O12',377.036,2.04],['DATB','C6H5N5O6',-98,1.788],['Goma Guar','C3,726H5,589N0O3,105',-167.146*4.18],['Nitrato monometilamina','C1H6N2O3',-352.43,1.42],['Nitroglicol','C2H4N2O6',-243.63,1.48],['Lubrizol 2724 (emulsif)','C6,8H13,9N0,5O2',-333.56],['Whiterex E309 (mineral oil)','C12H26N0O0',-673.88]];
+// Otros componentes (G11:I16 y G30:G35). El sulfato de amonio no está en la hoja
+const OTROS=[['Nitrato sódico','NaNO₃',{Na:1,N:1,O:3},-467.98],['Nitrato potásico','KNO₃',{K:1,N:1,O:3},-494.5138479],['Agua (l)','H₂O',{H:2,O:1},-285.83],['Sílice','SiO₂',{Si:1,O:2},-910.7],['Aluminio','Al',{Al:1},0],['Cloruro Amónico','NH₄Cl',{N:1,H:4,Cl:1},-314.55],['Sulfato de amonio','(NH₄)₂SO₄',{N:2,H:8,S:1,O:4},-1180.9]];
+// Productos, en el orden de la hoja (Z51:AK51), y sus ΔHºf (Z24:AK24), kJ/mol
+const PR=['CO2','H2O','N2','O2','CO','C','Na2CO3','K2CO3','SiO2','Al2O3','HCl','H2','SO2','H2S'],HF=[-393.51,-241.826,0,0,-110.53,0,-1129.19,-1151.5,-910.7,-1675.7,-92.31,0,-296.83,-20.5],GAS=[1,1,1,1,1,0,0,0,0,0,1,1,1,1];
+const MP=[PA.C+2*PA.O,2*PA.H+PA.O,2*PA.N,2*PA.O,PA.C+PA.O,PA.C,2*PA.Na+PA.C+3*PA.O,2*PA.K+PA.C+3*PA.O,60.0848,2*PA.Al+3*PA.O,PA.H+PA.Cl,2*PA.H,PA.S+2*PA.O,2*PA.H+PA.S]; // (Z23:AK23); el SO₂ y el H₂S no están en la hoja
+// Polinomios de entalpía a1…a7, b1 (AQ7:BB14) y ΔHºf en J/mol (AQ19:BB19)
+const HT=[[117696.2419,-1788.791477,8.29152319,-9.22315678e-5,4.86367688e-9,-1.891053312e-12,6.33003659e-16,-39083.5059],[1034972.096,-2412.698562,4.64611078,.002291998307,-6.83683048e-7,9.42646893e-11,-4.82238053e-15,-13842.86509],[587712.406,-2239.249073,6.06694922,-.00061396855,1.491806679e-7,-1.923105485e-11,1.061954386e-15,12832.10415],[-1037939.022,2344.830282,1.819732036,.001267847582,-2.188067988e-7,2.053719572e-11,-8.19346705e-16,-16890.10929],[461919.725,-1944.704863,5.91671418,-.000566428283,1.39881454e-7,-1.787680361e-11,9.62093557e-16,-2466.261084],[202310.5106,-1138.235908,3.7002795,-.0001833807727,6.34368325e-8,-7.06858948e-12,3.33543598e-16,5848.13485],[0,0,23.45297558,0,0,0,0,-142936.9053],[0,0,24.71582811,0,0,0,0,-146666.3988],[-146403.1193,-626.144106,7.96456371,-.0001854119096,4.09521467e-8,-4.69720676e-12,2.17805428e-16,-37918.3477],[0,0,19.59225499,0,0,0,0,-202770.1571],[915774.951,-2770.550211,5.97353979,-.000362981006,4.73552919e-8,2.810262054e-12,-6.65610422e-16,5674.95805],[560812.801,-837.150474,2.975364532,.001252249124,-3.74071619e-7,5.9366252e-11,-3.6069941e-15,5339.82441],[0,0,5.2451364,.0019704204,-8.0375769e-7,1.5149969e-10,-1.0558004e-14,-37558.227],[0,0,2.7452199,.0040434607,-1.538451e-6,2.7520249e-10,-1.8592095e-14,-3419.9444]]; // SO₂ y H₂S: polinomios NASA, 1000 a 5000 K
+const HJ=[-393510,-241826,0,0,-110535.196,0,-1129190,-1151500,-910700,-1675700,-92310,0,-296830,-20500];
+const hT=(i,T)=>{const a=HT[i];return((-a[0]/T**2+a[1]/T*Math.log(T)+a[2]+a[3]*T/2+a[4]*T**2/3+a[5]*T**3/4+a[6]*T**4/5+a[7]/T)*RH*T-HJ[i])/1000}; // HT − H298, kJ/mol (AQ22:BB22)
+const K1=T=>-.00000053839*T**2+.00519059*T-3.5751; // CO₂ + H₂ ⇌ CO + H₂O (función KONT1)
+const K2=T=>6.28238e-15*T**5-1.445565e-10*T**4+.000001212762*T**3-.004123827*T**2+6.202913*T-3469.614; // CO₂ + C ⇌ 2 CO (función KONT2)
+// SO₂ + 3 H₂ ⇌ H₂S + 2 H₂O (bar⁻¹), con polinomios NASA de 1000 a 5000 K; no está en la hoja
+const GN=[[5.2451364,.0019704204,-8.0375769e-7,1.5149969e-10,-1.0558004e-14,-37558.227,-1.07404892],[2.93286579,.000826607967,-1.46402335e-7,1.54100359e-11,-6.88804432e-16,-813.065597,-1.02432887],[2.7452199,.0040434607,-1.538451e-6,2.7520249e-10,-1.8592095e-14,-3419.9444,8.0546745],[2.67703787,.00297318329,-7.7376969e-7,9.44336689e-11,-4.26900959e-15,-29885.8938,6.88255571]]; // SO₂, H₂, H₂S, H₂O
+const K3=T=>{const g=GN.map(a=>a[0]*(1-Math.log(T))-a[1]*T/2-a[2]*T**2/6-a[3]*T**3/12-a[4]*T**4/20+a[5]/T-a[6]);return Math.exp(g[0]+3*g[1]-g[2]-2*g[3])};
+function leeFormula(s){const m=/^C([\d.,]+)H([\d.,]+)N([\d.,]+)O([\d.,]+)$/.exec(String(s).replace(/\s/g,''));if(!m)return null;const v=m.slice(1).map(x=>+x.replace(',','.'));return v.some(isNaN)||!v.some(x=>x>0)?null:{C:v[0],H:v[1],N:v[2],O:v[3]}}
+const masaMol=e=>Object.keys(e).reduce((t,k)=>t+e[k]*PA[k],0);
+// comp: [{e:{C, H…}, hf, pct}]; rho en kg/m³; carbono: 0, 1 o 'auto'
+function calcula(comp,rho,carbono){
+ const el={C:0,H:0,N:0,O:0,Na:0,K:0,Si:0,Al:0,Cl:0,S:0};let hr=0,suma=0; // moles de cada elemento por kg (Z20:AJ20) y entalpía de los reactivos (S25)
+ for(const c of comp){const x=c.pct*10/masaMol(c.e);suma+=c.pct;hr+=x*c.hf;for(const k in c.e)el[k]+=x*c.e[k]}
+ const r={el,suma,hr,rho,error:null,avisos:[]};if(!(suma>0)){r.error='vacio';return r}
+ let dO=el.O-(2*el.C+(el.H-el.Cl)/2+.5*el.Na+.5*el.K+2*el.Si+1.5*el.Al+2*el.S); // (Y28)
+ if(Math.abs(dO)<1e-10)dO=0;
+ r.bo=dO*PA.O/10; // %, (AF29)
+ r.signo=dO>=0?'+':el.C-el.Na/2-el.K/2+dO>=-1e-9?'-':'--'; // (S29)
+ const Na=el.Na/2,K=el.K/2,C=el.C-Na-K,H=(el.H-el.Cl)/2,fijo=[Na,K,el.Si,el.Al/2,el.Cl];
+ const O=el.O-3*(Na+K)-2*el.Si-1.5*el.Al; // oxígeno para CO₂, CO, H₂O y SO₂
+ const energia=(n,T)=>{const g=n.reduce((t,x,i)=>t+GAS[i]*x,0),hp=n.reduce((t,x,i)=>t+x*HF[i],0),qp=hr-hp,qv=qp+g*R*298/1000;return{g,qp,qv,d:n.reduce((t,x,i)=>t+x*hT(i,T),0)-g*R*(T-298)/1000-qv}};
+ if(C<-1e-9||H<-1e-9){r.error=C<0?'carbonatos':'cloro';return r}
+ if(O<-1e-9){r.error='metales';return r}
+ let comb,T=null,usaC=0;
+ if(dO>=0){const n=[C,H,el.N/2,dO/2,0,0,...fijo,0,el.S,0];comb=()=>n}
+ else{
+  // Todo queda en función de ξ = H₂O/H₂: CO/CO₂ = K₁/ξ; H₂S/SO₂ = K₃·p(H₂)/ξ². Con carbono sólido, CO²/CO₂ = K₂. Presiones parciales como en la hoja: moles·ρ·R·T·10⁻⁵ (bar)
+  // El balance de oxígeno crece con ξ y lo determina. Sin carbono en la mezcla, la celda AA45 de la hoja queda en 0/0; aquí, x = y = 0
+  const S=el.S,mezcla=(T,conC)=>{const hayC=C>1e-9,k1=K1(T),pn=rho*R*T*1e-5,k2=K2(T)/pn,k3=S>0?K3(T)*pn:0;
+   if(hayC?k1<=0||conC&&k2<=0:conC)return null;
+   const en=u=>{const z=Math.exp(u);let x=0,y=0,h=H/(1+z),hs=0;
+    if(hayC){if(conC){x=k2*(z/k1)**2;y=k2*z/k1}else{x=C*z/(z+k1);y=C-x}}
+    if(S>0){let a=0,b=h;for(let i=0;i<60;i++){h=(a+b)/2;const q=k3*h/z**2;hs=S*q/(1+q);h*(1+z)+hs<H?a=h:b=h}}
+    return{x,y,w:z*h,h,hs,o:2*x+y+z*h+2*(S-hs)}};
+   let a=-30,b=30;if(en(a).o>O+1e-9||en(b).o<O-1e-9)return null;
+   for(let i=0;i<70;i++){const u=(a+b)/2;en(u).o<O?a=u:b=u}
+   const m=en((a+b)/2),c=conC?C-m.x-m.y:0;if(c<-1e-7)return null;
+   return[m.x,m.w,el.N/2,0,m.y,c,...fijo,m.h,S-m.hs,m.hs]};
+  const busca=conC=>{const g=T=>{const n=mezcla(T,conC);return n?energia(n,T).d:null};return raiz(g,2000)??raiz(g,500,2000)};
+  // Carbono sólido (AG47): 0 o 1, a mano; 'auto' sigue el signo de la hoja (S29): con «--» no llega el oxígeno ni para pasar todo el C a CO
+  usaC=carbono==='auto'?(r.signo==='--'&&busca(true)!==null?1:0):carbono;
+  comb=T=>mezcla(T,usaC);T=busca(usaC); // el solver de la hoja exige T ≥ 2000 K: por debajo solo se busca si no hay otra solución, y se avisa
+  if(T<2000&&T!==null)r.avisos.push('bajo')}
+ if(dO>=0)T=raiz(t=>energia(comb(t),t).d,500);
+ r.carbono=usaC;if(T===null){r.error=C<1e-9?'frio':usaC?'sinC':'sinSol';return r}
+ const n=comb(T),{g,qp,qv,d}=energia(n,T);
+ r.T=T;r.n=n;r.moles=g;r.qp=qp;r.qv=qv;r.residuo=d;r.V=22.4*g;
+ r.M=n.reduce((t,x,i)=>t+GAS[i]*x*MP[i],0)/g; // (S39)
+ r.fi=g*Math.sqrt(qv*r.M); // (S41)
+ const q=rho/1000;
+ r.pcj=7.614e-10*r.fi*rho*rho; // (S43)
+ r.D=22.328*Math.sqrt(r.fi)*(1+1.3*q); // (S45)
+ r.rcj=1470*q/(1+.05625*q); // (S47)
+ const G=r.gamma=(1+.05625*q)/(.47-.05625*q); // (S49)
+ r.nRTtm=g*R*T/9800;r.nRT=g*R*T/1e6; // (S51, S52)
+ r.pes=G**G/(G+1)**(G+1)*r.D**2*rho/1e9; // (S53)
+ r.cov=1.1*Math.exp(-.473*q); // (S54)
+ r.peh=r.nRT/(1/rho-r.cov*.001)*.001; // (S55)
+ r.trab=-.5*r.pcj*1e6*(1/r.rcj-1/rho);r.dE=r.trab+qv; // (S57, S58)
+ r.dEp=r.pcj/r.rcj*1e6/(G-1)-g*R*.298/.35; // (S60)
+ r.cv=qv/(T-298);r.cvcal=r.cv/4.18; // (R64, R65)
+ if(!(r.qv>0))r.error='noexo';
+ if((T<2400||T>5000)&&!r.avisos.length)r.avisos.push('rango');
+ return r}
+// Temperatura que anula la diferencia (celda objetivo, AF55)
+function raiz(g,Tmin,Tmax=8000){let a=Tmin,ga=g(a);for(let t=Tmin+20;t<=Tmax;t+=20){const y=g(t);if(y!==null&&ga!==null&&ga<=0&&y>=0){let b=t;for(let i=0;i<60;i++){const m=(a+b)/2;g(m)<0?a=m:b=m}return(a+b)/2}a=t;ga=y}return null}
+// ===== FIN DEL NÚCLEO =====
+// ===== INTERFAZ =====
+const $=i=>document.getElementById(i),f=(x,n=0)=>x.toLocaleString('es-ES',{minimumFractionDigits:n,maximumFractionDigits:n,useGrouping:Math.abs(x)>=1e4}).replace('-','−'),num=s=>parseFloat(String(s).replace(',','.')),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let mios=[];try{mios=JSON.parse(localStorage.getItem('termo_ingredientes')||'[]').filter(b=>leeFormula(b[1])&&isFinite(b[2]))}catch(e){}
+const base=()=>[...BASE,...mios];
+const NA='Nitrato Amónico',NG='Nitroglicerina',NC='Nitrocelulosa (12%N)',CL='Celulosa',NS='Nitrato sódico',AG='Agua (l)',CA='Cloruro Amónico',AL='Aluminio';
+// Ejemplos de la hoja DATA, en g/kg: 'x' es la variable y 'd', el dependiente
+const EJ=[['ANFO 94,5/5,5',800,{[NA]:945,Diesel:55},'Diesel',NA],['Ejercicio 1: NG, NC, NA y CL',1450,{[NG]:325,[NC]:25,[NA]:'x',[CL]:'d'}],['Ejercicio 2: NG, NC, NA y CL',1450,{[NG]:695,[NC]:55,[NA]:'x',[CL]:'d'}],['Ejercicio 3: TNT y NA',1600,{TNT:'d',[NA]:'x'}],['Ejercicio 4: NA, agua, guar, gasóleo y Al',1100,{[NA]:'d',[AG]:190,'Goma Guar':20,Diesel:20,[AL]:'x'}],['Ejercicio 5: NS, agua, NA y TNT',1400,{[NS]:180,[AG]:150,[NA]:'x',TNT:'d'}],['Ejercicio 6: NA, aceite y Al',900,{[NA]:'x',Diesel:'d',[AL]:50}],['Ejercicio 7: NG, NS, cloruro amónico y CL',1200,{[NG]:100,[NS]:'x',[CA]:320,[CL]:'d'}],['Ejercicio 8: NG, DNT, NA, CL y NS',1200,{[NG]:100,Dinitrotolueno:20,[NA]:'x',[CL]:'d',[NS]:200}],['Ejercicio 9: NA, agua, aceite, sílice y monooleato',1100,{[NA]:'x',[AG]:160,Diesel:'d','Sílice':20,'Monooleato de sorbitano':10}]];
+const E={nom:'',rho:NaN,l:[],x:'',d:'',c:'auto'};let r=null,comp=[],uid=0; // l: filas {id,n,p}; x y d: id de la fila variable y de la que cierra el 100 %
+const red=x=>Math.round(x*1e6)/1e6,txt=x=>String(red(x)).replace('.',','),cat=()=>[...base().map(b=>({n:b[0],e:leeFormula(b[1]),hf:b[2]})),...OTROS.map(o=>({n:o[0],e:o[2],hf:o[3]}))];
+const de=k=>E.l.find(f=>f.id===k),val=k=>de(k).p,pon=(k,v)=>{de(k).p=v},nomb=k=>de(k).n,llenas=()=>E.l.filter(f=>f.n);
+const suma=()=>llenas().reduce((t,f)=>t+f.p,0),resto=()=>red(100-llenas().filter(f=>f.id!==E.x&&f.id!==E.d).reduce((t,f)=>t+f.p,0)); // resto: lo que se reparten x y el dependiente
+function lista(){const c=cat();return llenas().filter(f=>f.p>0).map(f=>({...c.find(z=>z.n===f.n),pct:f.p}))}
+function cierra(){if(E.d)pon(E.d,Math.max(0,red(100-llenas().filter(f=>f.id!==E.d).reduce((t,f)=>t+f.p,0))))}
+const fila0=(n='',p=0)=>({id:'f'+ ++uid,n,p});
+// Siempre queda al final una fila vacía para el siguiente ingrediente
+function orden(){if(!E.l.length||E.l[E.l.length-1].n)E.l.push(fila0());if(E.d&&!de(E.d)?.n)E.d='';if(E.x&&(!de(E.x)?.n||E.x===E.d))E.x='';if(!E.x&&E.d){const f=llenas().find(f=>f.id!==E.d);if(f)E.x=f.id}}
+function pone(q){E.nom=q.nom;E.rho=q.rho;E.c=q.c??'auto';E.l=q.l.map(a=>fila0(...a));const id=n=>E.l.find(f=>f.n===n)?.id||'';E.x=id(q.x);E.d=id(q.d);orden();rango();pinta()}
+const saca=()=>({nom:E.nom,rho:E.rho,c:E.c,l:llenas().map(f=>[f.n,f.p]),x:E.x?nomb(E.x):'',d:E.d?nomb(E.d):''}),VACIA={nom:'',rho:NaN,l:[]};
+let mias=[],arch=[],nueva=VACIA;try{mias=JSON.parse(localStorage.getItem('termo_composiciones')||'[]').filter(q=>Array.isArray(q.l))}catch(e){}
+function ejer(i){const[n,rho,c,x,d]=EJ[i],fijo=Object.values(c).reduce((t,v)=>t+(+v||0),0),q={nom:n,rho,l:[],x:x||'',d:d||''},ini=i===4?50:red((1000-fijo)*.9);
+ for(const k in c){const v=c[k];q.l.push([k,(v==='x'?ini:v==='d'?1000-fijo-ini:v)/10]);if(v==='x')q.x=k;if(v==='d')q.d=k}return q}
+function listaEj(sel=''){const g=(t,a,p)=>a.length?`<optgroup label="${t}">${a.map((n,i)=>`<option value="${p}${i}">${esc(n||'Sin nombre')}</option>`).join('')}</optgroup>`:'';
+ $('ej').innerHTML='<option value="">Elige una composición</option>'+g('Del archivo',arch.map(q=>q.nom),'a')+g('Mis composiciones',mias.map(q=>q.nom),'m')+g('De la hoja',EJ.map(e=>e[0]),'e');$('ej').value=sel;$('qm').hidden=sel[0]!=='m'}
+function elige(v){$('qm').hidden=v[0]!=='m';if(!v)return;const i=+v.slice(1),q=v[0]==='e'?ejer(i):(v[0]==='m'?mias:arch)[i],f=q.l.filter(a=>!cat().some(c=>c.n===a[0]));
+ pone({...q,l:q.l.filter(a=>!f.includes(a))});if(f.length)$('gm').textContent=`Faltan ingredientes que no están en la base de datos: ${f.map(a=>a[0]).join(', ')}.`}
+const guardaM=()=>{try{localStorage.setItem('termo_composiciones',JSON.stringify(mias))}catch(e){}};
+// Límites iniciales del barrido
+function rango(){const m=E.x&&E.d?resto():100,v=E.x?val(E.x):0;$('b0').value=Math.max(0,Math.floor(v-Math.min(5,m/10)));$('b1').value=Math.min(m,Math.ceil(v+Math.min(5,m/10)))}
+function pinta(foco){ // reconstruye los campos de entrada
+ $('nom').value=E.nom;$('rho').value=isFinite(E.rho)?txt(E.rho):'';$('gm').textContent='';
+ const us=new Set(llenas().map(f=>f.n)),op=(f,a)=>a.map(n=>`<option${n===f.n?' selected':''}${us.has(n)&&n!==f.n?' disabled':''}>${esc(n)}</option>`).join('');
+ $('cs').innerHTML=E.l.map((f,i)=>`<div class="li"><select data-s="${f.id}" aria-label="Ingrediente ${i+1}"><option value="">Añadir ingrediente…</option><optgroup label="Explosivos y combustibles">${op(f,base().map(b=>b[0]))}</optgroup><optgroup label="Sales, agua y aditivos">${op(f,OTROS.map(o=>o[0]))}</optgroup></select>${f.n?`<input type="text" inputmode="decimal" data-k="${f.id}" aria-label="Porcentaje de ${esc(f.n)}"><button data-r="${f.id}" aria-pressed="${f.id===E.d}" title="Completa el 100 %">Resto</button><button data-x="${f.id}" aria-label="Quitar ${esc(f.n)}">×</button>`:''}</div>`).join('');
+ $('vx').innerHTML='<option value="">(ninguna)</option>'+llenas().filter(f=>f.id!==E.d).map(f=>`<option value="${f.id}"${f.id===E.x?' selected':''}>${esc(f.n)}</option>`).join('');
+ document.querySelectorAll('[data-s]').forEach(e=>e.onchange=()=>{const f=de(e.dataset.s);if(e.value)f.n=e.value;else E.l=E.l.filter(z=>z!==f);orden();cierra();pinta(e.value&&f.id)});
+ document.querySelectorAll('[data-x]').forEach(e=>e.onclick=()=>{E.l=E.l.filter(f=>f.id!==e.dataset.x);orden();cierra();pinta()});
+ document.querySelectorAll('[data-r]').forEach(e=>e.onclick=()=>{const k=e.dataset.r;if(E.d===k)E.d='';else{if(E.x===k)E.x=E.d||'';E.d=k}orden();cierra();rango();pinta();document.querySelector(`[data-r="${k}"]`).focus()});
+ document.querySelectorAll('[data-k]').forEach(e=>{e.oninput=()=>{const v=num(e.value);pon(e.dataset.k,v>0?Math.min(v,100):0);cierra();upd(e)};e.onfocus=()=>e.select();e.onblur=()=>upd();
+  e.onkeydown=v=>{if(v.key!=='Enter')return;v.preventDefault();const c=[...document.querySelectorAll('[data-k]:not([readonly])')],n=c[c.indexOf(e)+1]||[...document.querySelectorAll('[data-s]')].pop();n.focus()}});
+ upd();if(foco)document.querySelector(`[data-k="${foco}"]`)?.focus()}
+const PN=['CO₂','H₂O','N₂','O₂','CO','C (sólido)','Na₂CO₃','K₂CO₃','SiO₂','Al₂O₃','HCl','H₂','SO₂','H₂S'];
+const ERR={vacio:'Añade ingredientes y sus porcentajes para calcular, o marca «Cargar una composición ya hecha».',carbonatos:'No hay carbono suficiente para que todo el sodio y el potasio formen carbonatos. El modelo no sirve para esta composición.',cloro:'No hay hidrógeno suficiente para que todo el cloro forme HCl. El modelo no sirve para esta composición.',metales:'No hay oxígeno suficiente para oxidar el aluminio, el silicio y los metales alcalinos. El modelo no sirve para esta composición.',sinSol:'No hay solución sin carbono sólido, o la mezcla no se comporta como explosivo. Prueba con carbono: Sí (1).',frio:'El calor de explosión es demasiado bajo: la temperatura no llega ni a 500 K y el modelo deja de tener sentido.',sinC:'No hay solución con carbono sólido: falta oxígeno, pero no tanto. Elige No (0) o Automático.',noexo:'El calor de explosión no es positivo: la mezcla no se comporta como explosivo.',rho:'Indica una densidad entre 100 y 3000 kg/m³.'};
+const AVI={bajo:'La temperatura queda por debajo de 2000 K, el mínimo que admite el Solver de la hoja. K₁ y las entalpías están extrapoladas: toma el resultado como orientativo.',rango:'La temperatura queda fuera de 2400 a 5000 K, el intervalo válido de los polinomios de entalpía: es una extrapolación.'};
+const cal=()=>{if(!lista().length)return{error:'vacio',avisos:[]};if(!(E.rho>=100&&E.rho<=3000))return{error:'rho',avisos:[]};return calcula(lista(),E.rho,E.c)};
+function upd(foco){r=cal();
+ document.querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k;e.readOnly=k===E.d;if(e!==foco)e.value=val(k)||k===E.d?txt(val(k)):''});
+ const s=suma(),hay=llenas().length>0,mal=Math.abs(s-100)>.005;$('suma').textContent=hay?'Total: '+f(s,2)+' %'+(mal?s<100?`. Faltan ${f(100-s,2)} %.`:`. Sobran ${f(s-100,2)} %.`:''):'';$('suma').style.color=mal?'#F59E0B':'#fff';$('aj').hidden=!mal||!(s>0);$('gc').disabled=mal;
+ const v=E.x&&E.d;$('lx').hidden=!v;$('vn').textContent=v?`${nomb(E.d)} completa el 100 %.`:'Elige la variable y pulsa «Resto» en otro ingrediente para moverla sin perder el 100 %.';if(v){const m=resto();$('x').max=Math.max(0,m);if(foco!==$('x'))$('x').value=val(E.x);$('nx').textContent=nomb(E.x);$('valx').textContent=f(val(E.x),2)+' %'}
+ document.querySelectorAll('#car button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===String(E.c)));
+ $('nc').textContent=(E.c==='auto'?'Automático: supone carbono cuando el signo del BO es −−. ':'Igual que el 0 o 1 de la hoja. ')+(r.bo<0&&!r.error?'Ahora se calcula '+(r.carbono?'con':'sin')+' carbono (signo '+r.signo.replace(/-/g,'−')+').':'');
+ $('av').innerHTML=(r.error?[ERR[r.error]]:r.avisos.map(a=>AVI[a])).map(t=>`<p>${t}</p>`).join('');
+ const ko=!!r.error,z=(x,n)=>ko?'—':f(x,n);
+ $('k').innerHTML=[['Balance de O₂, BO',r.bo===undefined?'—':(r.bo>=.005?'+':'')+f(Math.abs(r.bo)<.005?0:r.bo,2)+' %'],['Calor, Qv',z(r.qv,0)+(ko?'':' kJ/kg')],['Temperatura, T',z(r.T,0)+(ko?'':' K')],['Velocidad, D',z(r.D,0)+(ko?'':' m/s')]].map(a=>`<div>${a[0]}<b>${a[1]}</b></div>`).join('');
+ $('gu').disabled=ko||mal;
+ $('res').hidden=ko;if(ko)return;
+ const F=[['Calor a presión constante, Qp',r.qp,1,'kJ/kg'],['Calor a volumen constante, Qv',r.qv,1,'kJ/kg'],['',r.qv/4.18,1,'kcal/kg'],['Moles de gases',r.moles,2,'mol/kg'],['Volumen de gases (0 °C y 1 atm)',r.V,1,'l/kg'],['Masa molecular media de los gases',r.M,2,'g/mol'],['Presión C-J, Pcj',r.pcj,2,'GPa'],['Velocidad de detonación, Dcj',r.D,0,'m/s'],['Densidad C-J',r.rcj,0,'kg/m³'],['Coeficiente adiabático, γ',r.gamma,3,''],['Energía específica, nRT',r.nRT,3,'MJ/kg'],['',r.nRTtm,1,'t·m/kg'],['Presión de explosión isentrópica, PeS',r.pes,2,'GPa'],['Presión de explosión (Abel), PeH',r.peh,2,'GPa'],['Covolumen',r.cov,3,'l/kg'],['Calor específico medio, Cv',r.cv,3,'kJ/(kg·K)'],['',r.cvcal,3,'cal/(g·K)'],['ET − E298 = Qv + ½ Pcj (v₀ − vcj)',r.dE,0,'kJ/kg'],['ET − E298, aproximación politrópica',r.dEp,0,'kJ/kg']];
+ $('res').innerHTML=`<div class="rt"><table><thead><tr><th>Resultados</th><th></th><th></th></tr></thead><tbody>${F.map(a=>`<tr><td>${a[0]}</td><td><b>${f(a[1],a[2])}</b></td><td class="u" style="text-align:left">${a[3]}</td></tr>`).join('')}</tbody></table><table><thead><tr><th>Productos</th><th>mol/kg</th></tr></thead><tbody>${[0,1,2,3,4,11,5,12,13,6,7,8,9,10].filter(i=>i<6||i===11||r.n[i]>1e-9).map(i=>`<tr><td>${PN[i]}</td><td><b>${r.n[i]<1e-6?'0':f(r.n[i],3)}</b></td></tr>`).join('')}</tbody></table></div>`}
+$('nom').oninput=e=>{E.nom=e.target.value};$('rho').oninput=e=>{E.rho=num(e.target.value);upd(e.target)};
+$('vx').onchange=e=>{E.x=e.target.value;upd();rango()};
+$('aj').onclick=()=>{const s=suma();E.d='';E.l.forEach(f=>f.p=red(f.p*100/s));pinta()};
+$('li').onclick=()=>{pone(VACIA);$('ej').value='';$('qm').hidden=true};
+$('gc').onclick=()=>{const q=saca();q.nom=q.nom.trim();if(!q.nom){$('gm').textContent='Ponle antes un nombre.';$('nom').focus();return}if(!isFinite(q.rho)){$('gm').textContent='Indica antes la densidad.';$('rho').focus();return}const i=mias.findIndex(m=>m.nom===q.nom);i<0?mias.push(q):mias[i]=q;guardaM();listaEj($('cg').checked?'m'+(i<0?mias.length-1:i):'');$('gm').textContent=(i<0?'Guardada':'Actualizada')+' en este navegador, en «Mis composiciones».'};
+$('qm').onclick=()=>{mias.splice(+$('ej').value.slice(1),1);guardaM();listaEj()};
+// Sin marcar, composición nueva; al desmarcar vuelve lo que se estaba escribiendo
+$('cg').onchange=e=>{const m=e.target.checked;$('car0').hidden=!m;if(m){nueva=saca();listaEj()}else pone(nueva)};
+$('su').onclick=()=>$('fi').click();
+function leeCSV(t){const L=t.replace(/^\ufeff/,'').split(/\r?\n/).filter(l=>l.trim()),sp=L[0]?.includes(';')?';':'\t',cel=l=>{const o=[];let c='',q=false;for(let i=0;i<l.length;i++){const h=l[i];if(h==='"'){if(q&&l[i+1]==='"'){c+=h;i++}else q=!q}else if(h===sp&&!q){o.push(c);c=''}else c+=h}o.push(c);return o.map(x=>x.trim().replace(/^'(?=[=+\-@])/,''))};
+ const H=cel(L[0]||''),iN=H.findIndex(h=>/^nombre$/i.test(h)),iR=H.findIndex(h=>/^densidad/i.test(h)),I=H.map((h,i)=>[/ \(%\)$/.test(h)&&!/^BO /.test(h)?h.slice(0,-4):'',i]).filter(a=>a[0]);if(iR<0||!I.length)return null;
+ return L.slice(1).map(cel).map((c,j)=>({nom:c[iN]||'Fila '+(j+1),rho:num(c[iR]),l:I.map(([n,i])=>[n,num(c[i])]).filter(a=>a[1]>0)})).filter(q=>q.l.length)}
+$('fi').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(!a)return;const b=await a.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(x){t=new TextDecoder('windows-1252').decode(b)}
+ const q=leeCSV(t);if(!q||!q.length){$('fm').textContent='No se reconoce el archivo. Debe tener las columnas Nombre, Densidad y una por ingrediente, como «TNT (%)».';return}
+ const v={};q.forEach(z=>v[z.nom]=(v[z.nom]||0)+1);arch=q.map((z,i)=>v[z.nom]>1?{...z,nom:z.nom+` (fila ${i+1})`}:z);$('fm').textContent=arch.length===1?'Cargada 1 composición.':`${arch.length} composiciones: elige una en la lista.`;listaEj('a0');elige('a0')};
+$('x').oninput=e=>{pon(E.x,num(e.target.value));cierra();upd(e.target)};
+document.querySelectorAll('#car button').forEach(b=>b.onclick=()=>{E.c=b.dataset.c==='auto'?'auto':+b.dataset.c;upd()});
+$('ej').onchange=e=>elige(e.target.value);
+// Compendio
+const fila=q=>({nom:E.nom||'Sin nombre',rho:E.rho,c:Object.fromEntries(lista().reduce((m,z)=>m.set(z.n,(m.get(z.n)||0)+z.pct),new Map)),r:q});
+$('gu').onclick=()=>{comp.push(fila(r));$('ok').textContent=comp.length===1?'Guardado: 1 fila':`Guardado: ${comp.length} filas`;if(E.x&&comp.length===1)eje=nomb(E.x)};
+$('ba').onclick=()=>{const a=num($('b0').value),b=num($('b1').value),n=Math.round(num($('bn').value)),m=resto();if(!(a>=0&&b>a&&b<=m+1e-9&&n>=2&&n<=51)){$('bm').textContent=`Revisa los límites: de 0 a ${f(m,2)} %, con 2 a 51 puntos.`;return}
+ const g=val(E.x);let mal=[];for(let i=0;i<n;i++){const x=red(a+(b-a)*i/(n-1));pon(E.x,x);cierra();const q=cal();q.error?mal.push(f(x,1)):comp.push(fila(q))}pon(E.x,g);cierra();eje=nomb(E.x);
+ $('bm').textContent=`Añadidos ${n-mal.length} puntos.`+(mal.length?` Sin solución para x = ${mal.join('; ')} %.`:'');verC()};
+$('bo').onclick=()=>{comp=[];$('ok').textContent='';$('bm').textContent='Compendio vacío.';verC()};
+const COL=[['BO (%)',q=>q.bo,2],['Qv (kJ/kg)',q=>q.qv,1],['Gases (mol/kg)',q=>q.moles,2],['Pcj (GPa)',q=>q.pcj,2],['Dcj (m/s)',q=>q.D,0],['Dens. C-J (kg/m³)',q=>q.rcj,0],['nRT (t·m/kg)',q=>q.nRTtm,1],['PeS (GPa)',q=>q.pes,2],['PeH (GPa)',q=>q.peh,2],['Cv (cal/(g·K))',q=>q.cvcal,3],...[0,1,2,5,11,3,4,12,13].map(i=>[PN[i].replace(' (sólido)','')+' (mol/kg)',q=>q.n[i]<1e-6?0:q.n[i],3]),['T (K)',q=>q.T,0]];
+let eje='';
+$('cv').onclick=()=>{const cc=[...new Set(comp.flatMap(c=>Object.keys(c.c)))],n=x=>String(+x.toPrecision(10)).replace('.',','),t=s=>'"'+String(s).replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"';
+ const l=[['Nombre','Densidad (kg/m³)',...cc.map(c=>c+' (%)'),...COL.map(c=>c[0])].map(t).join(';'),...comp.map(c=>[t(c.nom),n(c.rho),...cc.map(k=>n(c.c[k]||0)),...COL.map(k=>n(k[1](c.r)))].join(';'))];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+l.join('\r\n')],{type:'text/csv'}));a.download='compendio_termoquimico.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+const C1='#338ced',C2='#e76624',C3='#00a888',np=i=>q=>q.n[i];
+const GR=[['Balance de oxígeno (%)',[['BO',q=>q.bo,C1]],1],['Calor de explosión, Qv (kJ/kg)',[['Qv',q=>q.qv,C1]],0],['Temperatura de explosión (K)',[['T',q=>q.T,C1]],0],['Energía específica, nRT (t·m/kg)',[['nRT',q=>q.nRTtm,C1]],1],['Moles de gases (mol/kg)',[['Gases',q=>q.moles,C1]],2],['Presiones (GPa)',[['Pcj',q=>q.pcj,C1],['PeS',q=>q.pes,C2],['PeH',q=>q.peh,C3]],2],['Velocidad de detonación, Dcj (m/s)',[['Dcj',q=>q.D,C1]],0],['Productos: CO₂, H₂O y N₂ (mol/kg)',[['H₂O',np(1),C1],['CO₂',np(0),C2],['N₂',np(2),C3]],2],['Productos: CO, H₂, O₂ y C (mol/kg)',[['CO',np(4),'#d28e05'],['H₂',np(11),'#e24d8b'],['O₂',np(3),'#0aac23'],['C',np(5),'#9887ef']],2]];
+function pasos(a,b,n){if(b-a<1e-9){const e=Math.abs(a)*.1||1;if(a)a-=e;b+=e}let d=(b-a)||Math.abs(a)*.1||1;const p=10**Math.floor(Math.log10(d/n)),s=[1,2,2.5,5,10].map(k=>k*p).find(s=>d/s<=n);const t=[];for(let v=Math.floor(a/s+1e-9)*s;v<b+s*.999;v+=s)t.push(red(v));return t}
+function verC(){const v=E.x&&E.d;$('ba').disabled=!v;$('bd').textContent=v?`Se varía ${nomb(E.x)} y ${nomb(E.d)} cierra el 100 %, con el resto de la composición y la densidad de la pestaña Cálculo.`:'Elige antes la variable x y pulsa «Resto» en otro ingrediente, en la pestaña Cálculo.';
+ $('hay').hidden=!comp.length;$('cv').disabled=$('bo').disabled=!comp.length;if(!comp.length)return;
+ const cc=[...new Set(comp.flatMap(c=>Object.keys(c.c)))];if(!cc.includes(eje))eje=cc[0];
+ $('ex').innerHTML=cc.map(c=>`<option${c===eje?' selected':''}>${esc(c)}</option>`).join('');
+ $('tc').innerHTML=`<table><thead><tr><th>Nombre</th><th>ρ₀ (kg/m³)</th>${cc.map(c=>`<th>${esc(c)} (%)</th>`).join('')}${COL.map(c=>`<th>${c[0]}</th>`).join('')}<th></th></tr></thead><tbody>${comp.map((c,i)=>`<tr><td>${esc(c.nom)}</td><td>${f(c.rho)}</td>${cc.map(k=>`<td>${f(c.c[k]||0,2)}</td>`).join('')}${COL.map(k=>`<td>${f(k[1](c.r),k[2])}</td>`).join('')}<td><button data-q="${i}" style="padding:0 8px" aria-label="Quitar la fila ${i+1}">×</button></td></tr>`).join('')}</tbody></table>`;
+ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{comp.splice(+b.dataset.q,1);verC()});
+ const P=comp.map(c=>({x:c.c[eje]||0,c})).sort((a,b)=>a.x-b.x),X=pasos(P[0].x,P[P.length-1].x,6),x0=X[0],x1=X[X.length-1],px=x=>62+(x-x0)/(x1-x0)*400,grupos=[...new Set(P.map(p=>p.c.nom+'|'+p.c.rho))];
+ $('gs').innerHTML='';for(const[t,S0,dec]of GR){const S=S0.length<4?S0:S0.filter(s=>P.some(p=>s[1](p.c.r)>1e-6));if(!S.length)continue;const y=P.flatMap(p=>S.map(s=>s[1](p.c.r))),Y=pasos(Math.min(...y),Math.max(...y),5),y0=Y[0],y1=Y[Y.length-1],py=v=>210-(v-y0)/(y1-y0)*190,dy=Math.max(0,...Y.map(v=>(String(v).split('.')[1]||'').length)),dx=Math.max(0,...X.map(v=>(String(v).split('.')[1]||'').length));
+ let o=Y.map(v=>`<line x1="62" x2="462" y1="${py(v)}" y2="${py(v)}" stroke="${v===0?'#8A939A':'#454C52'}"/><text x="54" y="${py(v)+5}" text-anchor="end">${f(v,dy)}</text>`).join('')+X.map(v=>`<text x="${px(v)}" y="230" text-anchor="middle">${f(v,dx)}</text>`).join('')+`<text x="462" y="250" text-anchor="end">${esc(eje)} (%)</text><line class="cr" y1="20" y2="210" stroke="#D5D9DC" stroke-dasharray="4 5" visibility="hidden"/>`;
+ for(const s of S)for(const g of grupos){const q=P.filter(p=>p.c.nom+'|'+p.c.rho===g);o+=`<path d="${q.map((p,i)=>(i?'L':'M')+px(p.x).toFixed(1)+' '+py(s[1](p.c.r)).toFixed(1)).join('')}" fill="none" stroke="${s[2]}" stroke-width="2" stroke-linejoin="round"/>`+q.map(p=>`<circle cx="${px(p.x).toFixed(1)}" cy="${py(s[1](p.c.r)).toFixed(1)}" r="4" fill="${s[2]}" stroke="#171B1F" stroke-width="1.5"/>`).join('')}
+ // rótulos directos al final de cada curva, si caben
+ if(S.length>1){const u=P[P.length-1],l=S.map(s=>[py(s[1](u.c.r)),s[0]]).sort((a,b)=>a[0]-b[0]);for(let i=1;i<l.length;i++)l[i][0]=Math.max(l[i][0],l[i-1][0]+15);let tope=214;for(let i=l.length-1;i>=0;i--){l[i][0]=Math.min(l[i][0],tope);tope=l[i][0]-15}o+=l.map(z=>`<text x="${px(u.x)+8}" y="${z[0]+5}">${z[1]}</text>`).join('')}
+ const d=document.createElement('div');d.className='g';d.innerHTML=`<h3>${t}</h3><div class="ley">${S.length>1?S.map(s=>`<span><i style="background:${s[2]}"></i>${s[0]}</span>`).join(''):''}</div><svg viewBox="0 0 505 258" role="img" aria-label="${t} frente a ${esc(eje)}">${o}</svg><div class="tip" hidden></div>`;$('gs').append(d);
+ const v=d.querySelector('svg'),tip=d.querySelector('.tip'),cr=d.querySelector('.cr');v.onpointermove=e=>{const b=v.getBoundingClientRect(),m=(e.clientX-b.left)/b.width*505,p=P.reduce((a,q)=>Math.abs(px(q.x)-m)<Math.abs(px(a.x)-m)?q:a);cr.setAttribute('x1',px(p.x));cr.setAttribute('x2',px(p.x));cr.setAttribute('visibility','visible');
+ tip.hidden=false;const mm=P.filter(q=>q.x===p.x).slice(0,4);tip.innerHTML=`${esc(eje)}: ${f(p.x,2)} %`+mm.map(q=>(grupos.length>1?`<br><b>${esc(q.c.nom)}, ${f(q.c.rho)} kg/m³</b>`:'')+S.map(s=>`<br>${s[0]}: <b>${f(s[1](q.c.r),dec)}</b>`).join('')).join('');const w=px(p.x)/505*b.width;tip.style.top=b.top-d.getBoundingClientRect().top+12+'px';tip.style.left=Math.max(0,w>b.width/2?w-tip.offsetWidth-12:w+12)+'px'};
+ v.onpointerleave=()=>{tip.hidden=true;cr.setAttribute('visibility','hidden')}}}
+$('ex').onchange=e=>{eje=e.target.value;verC()};
+// Ingredientes
+function verI(){$('tb').innerHTML=`<table><thead><tr><th>Nombre</th><th>Fórmula</th><th>ΔHºf (kJ/mol)</th><th>TMD (g/cm³)</th><th></th></tr></thead><tbody>${base().map((b,i)=>`<tr><td>${esc(b[0])}</td><td>${esc(b[1])}</td><td>${f(b[2],2)}</td><td>${b[3]?f(b[3],3):''}</td><td>${i>=BASE.length?`<button data-b="${i-BASE.length}" style="padding:0 8px" aria-label="Quitar ${esc(b[0])}">×</button>`:''}</td></tr>`).join('')}</tbody></table>`;
+ document.querySelectorAll('[data-b]').forEach(e=>e.onclick=()=>{const[n]=mios.splice(+e.dataset.b,1);E.l=E.l.filter(f=>f.n!==n[0]);orden();guarda()})}
+function guarda(){try{localStorage.setItem('termo_ingredientes',JSON.stringify(mios))}catch(e){}verI();cierra();pinta()}
+$('ia').onclick=()=>{const n=$('i0').value.trim(),q=$('i1').value.trim(),h=num($('i2').value.replace('−','-')),d=num($('i3').value);const m=!n?'Falta el nombre.':[...base(),...OTROS].some(b=>b[0].toLowerCase()===n.toLowerCase())?'Ya hay un ingrediente con ese nombre.':!leeFormula(q)?'La fórmula debe llevar C, H, N y O, en ese orden y con sus números (0 si no hay).':!isFinite(h)?'Falta la entalpía de formación.':'';
+ $('im').textContent=m||`Añadido: ${n}.`;if(m)return;mios.push(d>0?[n,q,h,d]:[n,q,h]);['i0','i1','i2','i3'].forEach(i=>$(i).value='');guarda()};
+const tab=i=>{for(const j of[0,1,2]){$('t'+j).setAttribute('aria-selected',i===j);$('p'+j).hidden=i!==j}if(i===1)verC()};[0,1,2].forEach(i=>$('t'+i).onclick=()=>tab(i));
+pone(VACIA);verI();$('vk').textContent=[1000,1500,2000,2500,3000].map(t=>{const k=K3(t),e=Math.floor(Math.log10(k));return(e>2?f(k/10**e,1)+'·10'+[...String(e)].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join(''):f(k,k<10?1:0))+' a '+t+' K'}).join('; ');tab(0);
+</script></body></html>

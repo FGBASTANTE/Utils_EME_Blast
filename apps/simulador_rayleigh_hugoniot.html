@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recta de Rayleigh y curva de Hugoniot</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#171B1F;color:#fff;font-family:Calibri,Carlito,"Segoe UI",sans-serif;font-size:20px;padding:14px 36px}
+h1{font-size:34px;line-height:1.1;margin:0 0 4px}p{margin:0;color:#D5D9DC}main{display:grid;grid-template-columns:minmax(380px,1fr) minmax(360px,1.35fr);gap:36px;margin-top:12px}main>*{min-width:0}
+label{display:block;margin-bottom:6px}label span{display:flex;justify-content:space-between;gap:12px}label b{color:#F59E0B;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:30px;accent-color:#F59E0B}
+button{font:inherit;font-size:18px;font-weight:700;padding:7px 14px;border:2px solid #F59E0B;background:none;color:#fff;border-radius:4px;cursor:pointer;margin:0 6px 8px 0}button[aria-pressed=true]{background:#F59E0B;color:#171B1F}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#res{font-size:32px;font-weight:700;line-height:1.1;margin:8px 0 4px}#det{min-height:52px}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-variant-numeric:tabular-nums;font-size:19px}th,td{text-align:right;padding:3px 0 3px 10px;border-bottom:1px solid #454C52}th:first-child,td:first-child{text-align:left;padding-left:0}tr.c td{font-weight:700;white-space:nowrap}
+svg{width:100%;height:auto;display:block}text{fill:#fff;font-size:18px}.nota{font-size:17px;margin:8px 0}
+#q{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 36px;margin-top:8px;align-items:start}details{border-top:2px solid #454C52;padding-top:8px}summary{cursor:pointer;font-weight:700}details p{margin-top:6px}
+#datos{margin:4px 0}#datos div{display:flex;gap:12px;margin-top:8px}#datos label{flex:1;font-size:17px}#datos input{width:100%;font:inherit;background:#262C31;color:#fff;border:1px solid #8A9299;border-radius:4px;padding:4px 8px}#datos summary{font-weight:400}
+@media(max-width:860px){body{padding:18px}main,#q{grid-template-columns:minmax(0,1fr);gap:18px}}
+</style></head><body>
+<h1>¿Qué velocidad elige la detonación?</h1><p>Cambia D y observa si la recta de Rayleigh corta la Hugoniot de los productos. Predice antes de mover.</p>
+<main><section>
+<div id="ex" role="group" aria-label="Explosivo"></div>
+<label><span>Velocidad de la onda, D <b id="vd"></b></span><input id="d" type="range" step="10"></label>
+<label><span>O elige el estado final sobre la curva, v₁ <b id="vx"></b></span><input id="x" type="range" step="any"></label>
+<div aria-live="polite"><div id="res"></div><p id="det"></p></div>
+<table id="t"></table>
+<details id="datos"><summary>Cambiar los datos</summary><div><label>ρ₀ (g/cm³)<input id="ir" type="number" min="0.1" max="2.5" step="any"></label><label>D en C-J (m/s)<input id="id" type="number" min="1000" max="10000" step="any"></label><label>γ<input id="ig" type="number" min="1.1" max="4" step="any"></label></div><p class="nota" id="qm"></p></details>
+</section><section><svg id="g" viewBox="0 0 800 560" role="img" aria-label="Diagrama P-v con la Hugoniot de los productos y la recta de Rayleigh"></svg></section></main>
+<section id="q">
+<details><summary>1. ¿Cuál es la menor D con la que la recta llega a la curva? ¿Qué tiene de especial ese punto?</summary><p id="r1"></p></details>
+<details><summary>2. Con una D mayor hay dos soluciones. ¿Por qué no se mantiene la fuerte?</summary><p>En la fuerte, D − W &lt; c: las rarefacciones alcanzan al frente y lo debilitan, salvo que un aporte externo lo sostenga. La onda pierde velocidad hasta el estado C-J, donde D − W = c.</p></details>
+<details><summary id="s3"></summary><p id="r3"></p></details>
+</section>
+<p class="nota">Modelo: detonación ideal; productos como gases ideales con γ constante, e = Pv/(γ − 1); P₀ y e₀ despreciables. Las deflagraciones (P &lt; P₀) quedan fuera de la gráfica.</p>
+<script>
+const $=i=>document.getElementById(i),f=(x,n=0)=>x.toLocaleString('es-ES',{minimumFractionDigits:n,maximumFractionDigits:n,useGrouping:Math.abs(x)>=10000});
+const EX=[['ANFO',800,4800,2.8],['Nitroglicerina',1600,7700,2.75],['H₂ + ½ O₂',1/2.038,2828,1.14]];
+let k=0,r0,Dc,g,D,X=null,hallado; // X = v1/v0 si se ha elegido el estado final; si no, manda D
+// Con P0 = 0. Hugoniot: Pv/(γ−1) = P(v0−v)/2 + Q, y Q = Dcj²/[2(γ²−1)]
+const Q=()=>Dc*Dc/(2*(g*g-1)),hug=x=>Q()*r0/(x/(g-1)-(1-x)/2),xcj=()=>g/(g+1);
+// Estados comunes a la recta de Rayleigh y a la Hugoniot: W = D/(γ+1)·[1 ± √(1−(Dcj/D)²)]
+function est(D,s){const W=D/(g+1)*(1+s*Math.sqrt(Math.max(0,1-(Dc/D)**2))),x=1-W/D,P=r0*D*W;return{W,x,P,u:D-W,c:Math.sqrt(g*P*x/r0)}}
+const gas=()=>r0<10,uP=()=>gas()?['MPa',1e6]:['GPa',1e9],uV=()=>gas()?['m³/kg',1]:['cm³/g',1e-3],fv=x=>f(x/r0/uV()[1],gas()?2:3);
+function carga(i){k=i;if(i<3)[,r0,Dc,g]=EX[i];const h=Math.floor(Dc*.02)*10,m=Math.floor(Dc*.025)*10;$('d').min=Dc-h;$('d').max=Dc+m;D=Dc-Math.round(Dc*.012)*10;X=null;hallado=false;
+$('x').min=1-1.6/(g+1);$('x').max=1.15;$('x').value=1.15;$('ir').value=+(r0/1000).toPrecision(3);$('id').value=Dc;$('ig').value=g;
+[...$('ex').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));document.querySelectorAll('#q details').forEach(e=>e.open=false);
+$('r1').textContent=`${f(Dc)} m/s: el estado C-J. La recta es tangente a la curva, así que hay una sola solución. Es la mínima velocidad de detonación obtenible.`;
+$('s3').textContent='3. ¿Qué relación hay entre D y el calor de reacción Qv? ¿Es real el Qv que resulta?';
+const q=f(Q()/1e6,2);$('r3').textContent='Se supone que los productos son gases ideales con γ constante, e = Pv/(γ − 1). Entonces, en el estado C-J, D² = 2(γ² − 1)Qv. '+(i===2?`Aquí la hipótesis es razonable, porque los productos son gases a baja presión: con el Qv real, ${q} MJ/kg, y γ = 1,14 resultan ${f(Dc)} m/s.`:`Con D = ${f(Dc)} m/s y γ = ${f(g,2).replace(/0$/,'')} sale Qv = ${q} MJ/kg, un valor ficticio: a la presión C-J, los gases de un explosivo condensado no son ideales.`+(i===0?' El calor de reacción del ANFO es de 3,9 MJ/kg.':' No es su calor de reacción.'));
+$('qm').textContent=`Qv del modelo: ${q} MJ/kg`+(i===2?'.':' (ficticio: supone gases ideales).');upd()}
+function upd(){let e=[],col='#fff',R,T,imag=false,inf=false;
+if(X!==null){if(Math.abs(X-1)<.004)inf=true;else if(X>1)imag=true;else D=Math.sqrt(hug(X)/r0/(1-X))}
+const cj=!imag&&!inf&&Math.abs(D-Dc)<.5;if(cj){D=Dc;hallado=true}
+const xs=X===null?null:inf?1:X;
+if(imag){R='D y W imaginarias';col='#D5D9DC';T='Con P > P₀ y v > v₀, la pendiente cambia de signo y D² sería negativa: ese estado no se puede alcanzar.'}
+else if(inf){R='D infinita';col='#D5D9DC';T='Recta vertical, v₁ = v₀: es la explosión a volumen constante. Aquí, P es la mitad de la de C-J.'}
+else if(cj){R='Un punto: estado C-J';T='La recta es tangente a la curva y D − W = c.';e=[['C-J',est(D,0),'#fff']]}
+else if(D<Dc){R='Ninguna solución';col='#8FC1DA';T='La recta no llega a la curva: no hay detonación estacionaria con esta velocidad.'}
+else{R='Dos puntos: fuerte y débil';col='#F59E0B';T='Las dos soluciones cumplen la conservación de la masa, del momento y de la energía.';e=[['Fuerte',est(D,1),'#F59E0B'],['Débil',est(D,-1),'#8FC1DA']]}
+$('res').textContent=R;$('res').style.color=col;$('det').textContent=T;
+$('vd').textContent=imag?'imaginaria':inf?'infinita':f(D)+' m/s';if(!imag&&!inf)$('d').value=D;
+const xv=xs!==null?xs:e.length?e[0][1].x:null;$('vx').textContent=xv===null?'—':fv(xv)+' '+uV()[0];if(X===null&&xv!==null)$('x').value=xv;
+const [pu,pk]=uP(),fila=(n,h,c='')=>`<tr class="${c}"><td>${n}</td>${[0,1].map(i=>`<td>${e[i]?h(e[i][1],e[i][0]):e.length?'':'—'}</td>`).join('')}</tr>`;
+$('t').innerHTML=`<tr><th>Estado</th>${[0,1].map(i=>`<th style="color:${e[i]?e[i][2]:'#fff'}">${e[i]?e[i][0]:''}</th>`).join('')}</tr>`+fila(`P₁ (${pu})`,s=>f(s.P/pk,2))+fila('Velocidad de los gases, W (m/s)',s=>f(s.W))+fila('D − W (m/s)',s=>f(s.u))+fila('Velocidad del sonido, c (m/s)',s=>f(s.c))+fila('Comparación',(s,n)=>'D − W '+(n==='C-J'?'=':n==='Fuerte'?'<':'>')+' c','c');
+// gráfica
+const Pc=r0*Dc*Dc/(g+1),ym=2.75*Pc,a=1-1.6/(g+1)-.05,b=1.17,x=t=>70+(t-a)/(b-a)*710,y=P=>500-P/ym*480;let o='',d='';
+o+=`<rect x="${x(1)}" y="20" width="${780-x(1)}" height="480" fill="#fff" opacity=".07"/><text x="${(x(1)+780)/2}" y="42" text-anchor="middle" style="font-size:17px"><tspan>D y W</tspan><tspan x="${(x(1)+780)/2}" dy="20">imaginarias</tspan></text>`;
+const paso=(m,n)=>{const p=10**Math.floor(Math.log10(m/n));return[1,2,5,10].map(z=>z*p).find(z=>m/z<=n)};
+const sP=paso(ym/pk,6),dP=Math.max(0,-Math.floor(Math.log10(sP)+1e-9));for(let p=0;p*pk<=ym;p+=sP)o+=`<text x="60" y="${y(p*pk)+6}" text-anchor="end">${f(p,dP)}</text><line x1="64" x2="70" y1="${y(p*pk)}" y2="${y(p*pk)}" stroke="#D5D9DC"/>`;
+const V=1/r0/uV()[1],sV=paso((b-a)*V,6),dV=Math.max(0,-Math.floor(Math.log10(sV)+1e-9));for(let n=Math.ceil(a*V/sV);n*sV<=b*V;n++)o+=`<text x="${x(n*sV/V)}" y="526" text-anchor="middle">${f(n*sV,dV)}</text><line x1="${x(n*sV/V)}" x2="${x(n*sV/V)}" y1="500" y2="506" stroke="#D5D9DC"/>`;
+o+=`<path d="M70 20V500H780" fill="none" stroke="#D5D9DC" stroke-width="1.5"/><text x="12" y="14">P (${pu})</text><text x="780" y="552" text-anchor="end">v (${uV()[0]})</text>`;
+for(let i=0;i<=240;i++){const t=a+(b-a)*i/240,P=hug(t);if(P>0&&P<=ym)d+=(d?'L':'M')+x(t).toFixed(1)+' '+y(P).toFixed(1)}
+const ray=(D,c,w,ds)=>{const m=r0*D*D,t=Math.max(a,1-ym/m);return`<line x1="${x(1)}" y1="${y(0)}" x2="${x(t)}" y2="${y(m*(1-t))}" stroke="${c}" stroke-width="${w}" ${ds?'stroke-dasharray="8 7"':''}/>`};
+if(hallado&&!cj)o+=ray(Dc,'#D5D9DC',2,1);
+o+=`<path d="${d}" fill="none" stroke="#F59E0B" stroke-width="4"/>`;
+if(imag||inf)o+=`<line x1="${x(1)}" y1="${y(0)}" x2="${x(xs)}" y2="${y(hug(xs))}" stroke="#D5D9DC" stroke-width="3" stroke-dasharray="3 6"/><circle cx="${x(xs)}" cy="${y(hug(xs))}" r="9" fill="#D5D9DC"/>`;else o+=ray(D,'#8FC1DA',4);
+const pt=(t,P,c,n)=>`<circle cx="${x(t)}" cy="${y(P)}" r="9" fill="${c}" stroke="#171B1F" stroke-width="2"/><text x="${x(t)+15}" y="${y(P)-8}" font-weight="700" style="font-size:21px">${n}</text>`;
+if(hallado&&!cj)o+=`<circle cx="${x(xcj())}" cy="${y(Pc)}" r="6" fill="#D5D9DC"/>`+(D>Dc*1.06||D<Dc||imag||inf?`<text x="${x(xcj())-12}" y="${y(Pc)+20}" text-anchor="end">C-J</text>`:'');
+e.forEach(([n,s,c])=>{if(s.P<=ym)o+=pt(s.x,s.P,c,n)});
+o+=`<circle cx="${x(1)}" cy="${y(0)}" r="7" fill="#fff"/><text x="${x(1)+32}" y="${y(0)-8}">P₀, v₀</text>`;
+const L=x(1)-250;o+=`<g font-weight="700"><rect x="${L}" y="30" width="26" height="5" fill="#F59E0B"/><text x="${L+36}" y="39">Hugoniot (productos)</text><rect x="${L}" y="58" width="26" height="5" fill="#8FC1DA"/><text x="${L+36}" y="67">Recta de Rayleigh</text></g>`;$('g').innerHTML=o}
+EX.forEach((z,i)=>{const b=document.createElement('button');b.textContent=z[0];b.onclick=()=>carga(i);$('ex').append(b)});
+$('d').oninput=()=>{D=+$('d').value;X=null;upd()};
+$('x').oninput=()=>{X=+$('x').value;if(Math.abs(X-xcj())<.006)X=xcj();upd()};
+['ir','id','ig'].forEach(i=>$(i).onchange=()=>{if(!['ir','id','ig'].every(j=>$(j).value&&$(j).checkValidity())){$(i).reportValidity();return}r0=1000*$('ir').value;Dc=+$('id').value;g=+$('ig').value;carga(3)});
+carga(0);
+</script></body></html>

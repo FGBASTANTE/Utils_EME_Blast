@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>¿Se propaga o se apaga?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#171B1F;color:#fff;font-family:Calibri,Carlito,"Segoe UI",sans-serif;font-size:20px;padding:14px 36px}
+h1{font-size:34px;line-height:1.1;margin:0 0 4px}p{margin:0;color:#D5D9DC}main{display:grid;grid-template-columns:minmax(380px,1fr) minmax(360px,1.35fr);gap:36px;margin-top:12px}main>*{min-width:0}
+label{display:block;margin-bottom:6px}label span{display:flex;justify-content:space-between;gap:12px}label b{color:#F59E0B;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:30px;accent-color:#F59E0B}
+button{font:inherit;font-size:18px;font-weight:700;padding:7px 14px;border:2px solid #F59E0B;background:none;color:#fff;border-radius:4px;cursor:pointer;margin:0 6px 8px 0}button[aria-pressed=true]{background:#F59E0B;color:#171B1F}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#res{font-size:32px;font-weight:700;line-height:1.1;margin:8px 0 4px}#det{min-height:52px}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-variant-numeric:tabular-nums;font-size:19px}th,td{text-align:right;padding:3px 0 3px 10px;border-bottom:1px solid #454C52}th:first-child,td:first-child{text-align:left;padding-left:0}tr.c td{font-weight:700;white-space:nowrap}
+svg{width:100%;height:auto;display:block}text{fill:#fff;font-size:18px}.nota{font-size:17px;margin:8px 0}
+#q{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 36px;margin-top:8px;align-items:start}details{border-top:2px solid #454C52;padding-top:8px}summary{cursor:pointer;font-weight:700}details p{margin-top:6px}
+@media(max-width:860px){body{padding:18px}main,#q{grid-template-columns:minmax(0,1fr);gap:18px}}
+#cf{margin-top:4px}#go{background:#fff;color:#171B1F;border-color:#fff}.b{display:flex;flex-wrap:wrap;margin-top:2px}#res{font-size:30px;margin:4px 0}#det{min-height:78px}.nota{font-size:16px;margin:8px 0 0}body{padding-bottom:8px}svg+svg{margin-top:4px}text{white-space:pre}
+</style></head><body>
+<h1>¿Se propaga o se apaga?</h1><p>Elige el diámetro y el confinamiento de la carga. Predice si la detonación llegará al final y pulsa «Iniciar».</p>
+<main><section>
+<div id="ex" role="group" aria-label="Explosivo"></div>
+<label><span>Diámetro de la carga, d <b id="vd"></b></span><input id="d" type="range" step="1"></label>
+<div id="cf" role="group" aria-label="Confinamiento"></div>
+<div class="b"><button id="go">Iniciar</button><button id="ver" aria-pressed="false">Mostrar las curvas</button><button id="ini">Empezar de nuevo</button></div>
+<div aria-live="polite"><div id="res"></div><p id="det"></p></div>
+<table id="t"></table>
+</section><section><svg id="c" viewBox="0 0 800 236" role="img" aria-label="Esquema de la carga cilíndrica con el frente de detonación"></svg><svg id="g" viewBox="0 0 800 340" role="img" aria-label="Velocidad de detonación frente al diámetro de la carga"></svg></section></main>
+<section id="q">
+<details><summary>1. ANFO: ¿desde qué diámetro supera D el 90&nbsp;% de la ideal? ¿Por qué crece con el diámetro?</summary><p>Desde unos 185 mm. A mayor diámetro, las ondas de rarefacción afectan a una menor proporción del frente y más energía contribuye a la onda de choque.</p></details>
+<details><summary>2. PBXW-115 de 50 mm: ¿qué cambia al confinarlo, si el explosivo es el mismo?</summary><p>Sin confinar se apaga; confinado, detona a unos 5350 m/s. El confinamiento dificulta la expansión lateral de los gases: el diámetro crítico baja de unos 80 mm a unos 20 mm.</p></details>
+<details><summary>3. Con 40 mm, la curva del ANFO prolongada daría unos 2560 m/s. ¿Detonaría a esa velocidad?</summary><p>No. Sin confinar está por debajo del diámetro crítico, unos 50 mm: la energía no se libera con la rapidez suficiente para sostener la onda. D no baja poco a poco hasta cero: la detonación se interrumpe.</p></details>
+</section>
+<p class="nota"><b>Datos (Tema 3).</b> ANFO: ajuste D = 4758 − 88 060/d, con d en mm, a cinco medidas entre 51 y 305 mm, tomado aquí como carga sin confinar. PBXW-115: recta leída en la gráfica para 160 µm de RDX y 5 mm de latón, D ≈ 5600 − 12 400/d, con medidas entre 26 y 50 mm. <b>Cualitativo:</b> el dibujo de la carga, las flechas (D mayor o menor, sin cifra) y el límite del ANFO confinado, del que solo se sabe que es algo menor de 50 mm.</p>
+<script>
+const $=i=>document.getElementById(i),f=x=>x.toLocaleString('es-ES',{maximumFractionDigits:0,useGrouping:Math.abs(x)>=10000}),r10=x=>f(Math.round(x/10)*10);
+const N='#F59E0B',A='#8FC1DA',G='#D5D9DC';
+// Di y b: D = Di − b/d (m/s, mm). dc: diámetro crítico [sin confinar, confinado]. medido: a qué confinamiento corresponden las medidas
+const EX=[
+{n:'ANFO',Di:4758,b:88062,dc:[50,40],medido:0,min:20,max:320,d0:150,env:'Barreno',datos:[[50.8,3030],[76.2,3600],[152.4,4170],[228.6,4350],[304.8,4500]],paso:50},
+{n:'PBXW-115',Di:5596,b:12380,dc:[80,20],medido:1,min:10,max:110,d0:100,env:'Latón',datos:[[50,5395],[42,5285],[38,5215],[32,5205],[26,5140]],paso:20}];
+let k=0,d,cf=0,tiros=[],ult=null,ver=false,raf=0;
+const curva=(e,d)=>e.Di-e.b/d;
+// ok: true, false o null (sin dato). rel: '=' si hay medida; '>' o '<' si solo se conoce el sentido
+function ensayo(e,d,c){const dudoso=e===EX[0]&&c&&d>=40&&d<50;return{d,c,ok:dudoso?null:d>=e.dc[c],D:curva(e,d),rel:c===e.medido?'=':c>e.medido?'>':'<'}}
+const txtD=r=>(r.rel==='='?'':r.rel+' ')+r10(r.D)+' m/s';
+function texto(){const e=EX[k],r=ult;let R='¿Llegará al final?',c='#fff',T='Haz tu predicción antes de iniciar.';
+if(raf){R='Detonando…';T=''}
+else if(r){const cr=`unos ${e.dc[r.c]} mm`;
+if(r.ok===null){R='Cerca del límite';c=G;T='Confinado, el diámetro crítico del ANFO es algo menor de 50 mm, pero sin cifra exacta: puede propagarse o no.'}
+else if(!r.ok){R='Se apaga';c=A;T=(e===EX[0]&&r.c?'Tampoco basta el confinamiento':`d es menor que el diámetro crítico, ${cr}`)+': las rarefacciones alcanzan a casi todo el frente y la energía no llega a sostener la onda.'}
+else{c=N;R='Se propaga: D '+(r.rel==='='?'≈ ':'')+txtD(r);
+T=r.rel==='='?`Es el ${f(100*r.D/e.Di)} % de la velocidad ideal, unos ${r10(e.Di)} m/s. `+(r.D/e.Di<.8?'La rarefacción afecta a buena parte del frente.':'La rarefacción afecta solo a los bordes del frente.')
+:r.rel==='>'?'El confinamiento reduce las pérdidas laterales.':'Sin confinar hay más pérdidas laterales.'}}
+$('res').textContent=R;$('res').style.color=c;$('det').textContent=T}
+function tabla(){const v=tiros.slice(-3);$('t').innerHTML='<tr><th>Ensayo</th><th>d (mm)</th><th>Confinado</th><th>D</th></tr>'+[0,1,2].map(i=>{const r=v[i];return r?`<tr><td>${tiros.length-v.length+i+1}</td><td>${r.d}</td><td>${r.c?'Sí':'No'}</td><td>${r.ok===null?'¿?':r.ok?txtD(r):'Se apaga'}</td></tr>`:'<tr><td>—</td><td></td><td></td><td></td></tr>'}).join('')}
+// Carga: p, avance de 0 a 1 (null, sin detonar)
+function carga(p){const e=EX[k],s=170/e.max,h=d*s,cy=122,x0=30,x1=770,y0=cy-h/2,r=ult;let o='';
+if(cf){const w=14;o+=`<rect x="${x0}" y="${y0-w}" width="${x1-x0}" height="${h+2*w}" fill="#6B747B"/>`}
+o+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${h}" fill="#F9CBA9"/>`;
+if(p!==null){const falla=r.ok===false,fin=falla?.42:r.ok===null?.6:.78,X=x0+(x1-x0)*fin*p,fr=Math.min(1,e.dc[cf]/d),sag=Math.min(h*.45,h*(.08+.37*fr)),
+z=falla?46*(1-p):r.ok===null?46*(1-.5*p):46,t=Math.min(h/2,e.dc[cf]*.36*s);
+const fre=q=>`M${x0} ${y0}H${Math.max(x0,q-sag)}Q${Math.max(x0,q+sag)} ${cy} ${Math.max(x0,q-sag)} ${y0+h}H${x0}Z`;
+o+=`<clipPath id="k"><path d="${fre(X)}"/></clipPath><path d="${fre(X)}" fill="${N}"/><g clip-path="url(#k)"><path d="${fre(X-z)}" fill="#C2410C"/><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${t}" fill="#4E8CAB" opacity=".85"/><rect x="${x0}" y="${y0+h-t}" width="${x1-x0}" height="${t}" fill="#4E8CAB" opacity=".85"/></g>`;
+if(p===1){o+=`<text x="${X+sag/2+8}" y="${y0-(cf?22:8)}" font-weight="700" text-anchor="middle" style="fill:${falla?A:r.ok===null?G:N}">${falla?'Se apaga':r.ok===null?'¿Sigue?':'Frente'}</text>`;}}
+o+=`<text x="${x0}" y="18"><tspan style="fill:#F9CBA9">■</tspan> Explosivo  <tspan style="fill:${N}">■</tspan> Zona de reacción  <tspan style="fill:#C2410C">■</tspan> Productos  <tspan style="fill:#4E8CAB">■</tspan> Rarefacción${cf?`  <tspan style="fill:#8A9299">■</tspan> ${e.env}`:''}</text>`;
+$('c').innerHTML=o}
+function graf(){const e=EX[k],x=t=>74+t/e.max*690,y=v=>286-v/6000*250;let o='';
+for(let v=0;v<=6000;v+=1000)o+=`<text x="64" y="${y(v)+6}" text-anchor="end">${v}</text><line x1="74" x2="764" y1="${y(v)}" y2="${y(v)}" stroke="${v?'#353C42':G}"/>`;
+for(let t=0;t<=e.max;t+=e.paso)o+=`<text x="${x(t)}" y="308" text-anchor="middle">${t}</text>`;
+o+=`<text x="12" y="18" font-weight="700">D (m/s)</text><text x="764" y="332" text-anchor="end">Diámetro, d (mm)</text>`;
+if(ver){const m=e.medido,c=e.dc[m];let q='';for(let i=0;i<=120;i++){const t=c+(e.max-c)*i/120;q+=(i?'L':'M')+x(t).toFixed(1)+' '+y(curva(e,t)).toFixed(1)}
+o+=`<line x1="74" x2="764" y1="${y(e.Di)}" y2="${y(e.Di)}" stroke="${G}" stroke-width="2" stroke-dasharray="8 7"/><text x="764" y="${y(e.Di)-8}" text-anchor="end">Velocidad ideal, unos ${r10(e.Di)} m/s</text><path d="${q}" fill="none" stroke="${m?N:'#fff'}" stroke-width="4"/>`;
+e.dc.forEach((c,i)=>{if(!k&&i)return;o+=`<line x1="${x(c)}" x2="${x(c)}" y1="${y(0)}" y2="${y(curva(e,c))}" stroke="${i?N:'#fff'}" stroke-width="2" stroke-dasharray="4 6"/><text x="${x(c)+8}" y="${y(1300)+(i?0:22)}" style="fill:${i?N:'#fff'}">d crítico ${i?'confinado':'sin confinar'}</text>`});
+o+=e.datos.map(([a,b])=>`<rect x="${x(a)-5}" y="${y(b)-5}" width="10" height="10" fill="#171B1F" stroke="${m?N:'#fff'}" stroke-width="2"/>`).join('')}
+o+=`<line x1="${x(d)}" x2="${x(d)}" y1="${y(6000)}" y2="${y(0)}" stroke="${G}" stroke-width="1.5" stroke-dasharray="4 6"/>`;
+tiros.forEach(r=>{const c=r.c?N:'#fff',X=x(r.d),Y=y(r.D);
+if(r.ok===null)o+=`<text x="${X}" y="${y(0)-8}" text-anchor="middle" font-weight="700" style="fill:${c};font-size:24px">?</text>`;
+else if(!r.ok)o+=`<path d="M${X-7} ${y(0)-7}l14 14m0 -14l-14 14" stroke="${c}" stroke-width="4"/>`;
+else if(r.rel==='=')o+=`<circle cx="${X}" cy="${Y}" r="8" fill="${c}" stroke="#171B1F" stroke-width="2"/>`;
+else{const u=r.rel==='>'?-1:1;o+=`<path d="M${X-8} ${Y}h16M${X} ${Y}v${u*24}m-7 ${-u*9}l7 ${u*9}l7 ${-u*9}" fill="none" stroke="${c}" stroke-width="3"/>`}});
+o+=`<g transform="translate(330 18)"><circle cx="0" cy="-6" r="7" fill="#fff"/><text x="13">Sin confinar</text><circle cx="140" cy="-6" r="7" fill="${N}"/><text x="153">Confinado</text><path d="M262 -13l13 13m0 -13l-13 13" stroke="#fff" stroke-width="4"/><text x="284">Se apaga</text></g>`;
+$('g').innerHTML=o}
+function pinta(){$('vd').textContent=d+' mm';[...$('ex').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===k));[...$('cf').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===cf));$('ver').setAttribute('aria-pressed',ver);texto();tabla();carga(ult&&!raf?1:null);graf()}
+function para(){cancelAnimationFrame(raf);raf=0;ult=null}
+function pon(i){para();k=i;const e=EX[i];$('d').min=e.min;$('d').max=e.max;d=e.d0;$('d').value=d;cf=0;tiros=[];ver=false;pinta()}
+EX.forEach((e,i)=>{const b=document.createElement('button');b.textContent=e.n;b.onclick=()=>pon(i);$('ex').append(b)});
+['Sin confinar','Confinado'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{para();cf=i;pinta()};$('cf').append(b)});
+$('d').oninput=()=>{para();d=+$('d').value;pinta()};
+$('go').onclick=()=>{para();const r=ult=ensayo(EX[k],d,cf),fin=()=>{raf=0;tiros=tiros.filter(z=>z.d!==r.d||z.c!==r.c);tiros.push(r);pinta()};
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return fin();
+const T=1500,t0=performance.now(),paso=t=>{const u=Math.min(1,Math.max(0,(t-t0)/T));if(u===1)return fin();carga(r.ok?u:1-(1-u)**2);raf=requestAnimationFrame(paso)};
+raf=requestAnimationFrame(paso);texto()};
+$('ver').onclick=()=>{ver=!ver;$('ver').setAttribute('aria-pressed',ver);graf()};
+$('ini').onclick=()=>{document.querySelectorAll('details').forEach(e=>e.open=false);pon(k)};
+pon(0);
+</script></body></html>
