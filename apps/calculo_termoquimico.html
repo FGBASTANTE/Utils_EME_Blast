@@ -14,7 +14,7 @@ input[type=range]{width:100%;height:28px;accent-color:#F59E0B;margin:0}
 #suma{font-weight:700}#av{min-height:24px}#av p{border-left:4px solid #F59E0B;padding-left:10px;margin:6px 0;color:#fff}
 .k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 16px;margin:4px 0 10px}.k div{color:#D5D9DC;font-size:16px}.k b{display:block;font-size:27px;color:#fff;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:17px}th,td{text-align:right;padding:3px 0 3px 12px;border-bottom:1px solid #454C52;font-weight:400}th:first-child,td:first-child{text-align:left;padding-left:0}thead th{font-weight:700;vertical-align:bottom}td b{color:#fff}.u{color:#D5D9DC}
-.wrap{overflow-x:auto}.wrap table{font-size:16px;white-space:nowrap}.nota{font-size:16px;margin-top:8px}
+.wrap{overflow-x:auto}#tb input{padding:2px 6px;text-align:right;font-size:16px;min-width:78px}#tb input[data-e=f]{min-width:176px}#tb .m,#tb .m input{color:#F59E0B}#tb tbody th{padding-top:10px;font-weight:700;text-align:left}#tb td button{padding:0 8px}.wrap table{font-size:16px;white-space:nowrap}.nota{font-size:16px;margin-top:8px}
 #gs{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:20px 32px;margin-top:12px}.g{position:relative;min-width:0}.g h3{font-size:18px;margin:0}.g svg{display:block;width:100%;height:auto;touch-action:pan-y}text{fill:#D5D9DC;font-size:15px}.ley{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:16px;color:#D5D9DC;min-height:23px}.ley i{display:inline-block;width:16px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
 .tip{position:absolute;pointer-events:none;background:#23292E;border:1px solid #6B747B;border-radius:4px;padding:5px 10px;font-size:16px;white-space:nowrap;z-index:2}
 ol,ul{margin:6px 0;padding-left:22px;color:#D5D9DC}li{margin-bottom:5px}
@@ -35,13 +35,13 @@ ol,ul{margin:6px 0;padding-left:22px;color:#D5D9DC}li{margin-bottom:5px}
 </section><section>
 <div class="k" id="k"></div><div id="av" aria-live="polite"></div>
 <div class="b" style="margin-top:0"><button id="gu">Guardar en el compendio</button><span id="ok" role="status" style="align-self:center"></span></div>
-<div id="res"></div></section></main>
+<p id="cd" class="nota" style="margin:0 0 8px" hidden></p><div id="res"></div></section></main>
 <section id="p1" role="tabpanel" aria-labelledby="t1" hidden>
 <div class="sec" style="border:0;padding:0;margin:0"><h2>Barrido de la variable x</h2><p id="bd"></p>
 <div class="b" style="align-items:end"><label style="width:120px"><span class="et">Desde (%)</span><input type="number" id="b0" min="0" max="100" step="0.5"></label><label style="width:120px"><span class="et">Hasta (%)</span><input type="number" id="b1" min="0" max="100" step="0.5"></label><label style="width:120px"><span class="et">N.º de puntos</span><input type="number" id="bn" min="2" max="51" value="11"></label><button id="ba">Calcular y añadir</button><button id="cv">Descargar CSV</button><button id="bo">Vaciar el compendio</button></div><p id="bm" role="status"></p></div>
 <div id="hay"><label style="display:block;max-width:360px;margin-top:8px"><span class="et">Eje horizontal de las gráficas</span><select id="ex"></select></label><div id="gs"></div><div class="sec"><h2>Compendio de resultados</h2><div class="wrap" id="tc" tabindex="0" role="region" aria-label="Compendio de resultados"></div></div></div>
 </section>
-<section id="p2" role="tabpanel" aria-labelledby="t2" hidden><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:24px 40px"><div style="min-width:0"><h2>Base de datos de ingredientes, C<sub>a</sub>H<sub>b</sub>N<sub>c</sub>O<sub>d</sub></h2><div class="wrap" id="tb"></div>
+<section id="p2" role="tabpanel" aria-labelledby="t2" hidden><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:24px 40px"><div style="min-width:0"><h2>Base de datos de ingredientes, C<sub>a</sub>H<sub>b</sub>N<sub>c</sub>O<sub>d</sub></h2><div class="b" style="margin-top:0;align-items:center"><button id="ed" aria-pressed="false">Editar los datos</button><button id="ro">Volver a los originales</button></div><p class="nota" id="ei" role="status" style="margin:0 0 6px"></p><div class="wrap" id="tb"></div>
 <div class="sec"><h2>Añadir un ingrediente</h2><div class="dos"><label><span class="et">Nombre</span><input type="text" id="i0"></label><label><span class="et">Fórmula, p. ej. C3H5N3O9 o C1H2,18N0O0</span><input type="text" id="i1"></label><label><span class="et">ΔHºf a 298 K (kJ/mol)</span><input type="text" inputmode="decimal" id="i2"></label><label><span class="et">Densidad máxima, TMD (g/cm³), optativa</span><input type="text" inputmode="decimal" id="i3"></label></div><div class="b"><button id="ia">Añadir</button><span id="im" role="status" style="align-self:center"></span></div><p class="nota">Se guardan solo en este navegador.</p></div></div>
 <div style="min-width:0"><h2>Método de cálculo, el de la hoja</h2><ol>
 <li><b>Balance de oxígeno.</b> Se cuentan los moles de cada elemento en 1 kg. El Na y el K forman carbonatos; el Si, SiO₂; el Al, Al₂O₃; el Cl, HCl. El BO cuenta el S como SO₂. El signo es + si BO ≥ 0, − si falta oxígeno y −− si no alcanza ni para pasar todo el carbono a CO y el hidrógeno a H₂O.</li>
@@ -140,12 +140,14 @@ function raiz(g,Tmin,Tmax=8000){let a=Tmin,ga=g(a);for(let t=Tmin+20;t<=Tmax;t+=
 // ===== INTERFAZ =====
 const $=i=>document.getElementById(i),f=(x,n=0)=>x.toLocaleString('es-ES',{minimumFractionDigits:n,maximumFractionDigits:n,useGrouping:Math.abs(x)>=1e4}).replace('-','−'),num=s=>parseFloat(String(s).replace(',','.')),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let mios=[];try{mios=JSON.parse(localStorage.getItem('termo_ingredientes')||'[]').filter(b=>leeFormula(b[1])&&isFinite(b[2]))}catch(e){}
-const base=()=>[...BASE,...mios];
+// Cambios del usuario en los datos originales: {nombre:{f: fórmula, h: ΔHºf, d: densidad}}
+let camb={};try{const c=JSON.parse(localStorage.getItem('termo_cambios')||'{}');for(const k in c)if(isFinite(c[k].h)&&(!c[k].f||leeFormula(c[k].f)))camb[k]=c[k]}catch(e){}
+const base=()=>[...BASE.map(b=>{const c=camb[b[0]];return c?[b[0],c.f,c.h,c.d]:b}),...mios],otros=()=>OTROS.map(o=>camb[o[0]]?[o[0],o[1],o[2],camb[o[0]].h]:o);
 const NA='Nitrato Amónico',NG='Nitroglicerina',NC='Nitrocelulosa (12%N)',CL='Celulosa',NS='Nitrato sódico',AG='Agua (l)',CA='Cloruro Amónico',AL='Aluminio';
 // Ejemplos de la hoja DATA, en g/kg: 'x' es la variable y 'd', el dependiente
 const EJ=[['ANFO 94,5/5,5',800,{[NA]:945,Diesel:55},'Diesel',NA],['Ejercicio 1: NG, NC, NA y CL',1450,{[NG]:325,[NC]:25,[NA]:'x',[CL]:'d'}],['Ejercicio 2: NG, NC, NA y CL',1450,{[NG]:695,[NC]:55,[NA]:'x',[CL]:'d'}],['Ejercicio 3: TNT y NA',1600,{TNT:'d',[NA]:'x'}],['Ejercicio 4: NA, agua, guar, gasóleo y Al',1100,{[NA]:'d',[AG]:190,'Goma Guar':20,Diesel:20,[AL]:'x'}],['Ejercicio 5: NS, agua, NA y TNT',1400,{[NS]:180,[AG]:150,[NA]:'x',TNT:'d'}],['Ejercicio 6: NA, aceite y Al',900,{[NA]:'x',Diesel:'d',[AL]:50}],['Ejercicio 7: NG, NS, cloruro amónico y CL',1200,{[NG]:100,[NS]:'x',[CA]:320,[CL]:'d'}],['Ejercicio 8: NG, DNT, NA, CL y NS',1200,{[NG]:100,Dinitrotolueno:20,[NA]:'x',[CL]:'d',[NS]:200}],['Ejercicio 9: NA, agua, aceite, sílice y monooleato',1100,{[NA]:'x',[AG]:160,Diesel:'d','Sílice':20,'Monooleato de sorbitano':10}]];
 const E={nom:'',rho:NaN,l:[],x:'',d:'',c:'auto'};let r=null,comp=[],uid=0; // l: filas {id,n,p}; x y d: id de la fila variable y de la que cierra el 100 %
-const red=x=>Math.round(x*1e6)/1e6,txt=x=>String(red(x)).replace('.',','),cat=()=>[...base().map(b=>({n:b[0],e:leeFormula(b[1]),hf:b[2]})),...OTROS.map(o=>({n:o[0],e:o[2],hf:o[3]}))];
+const red=x=>Math.round(x*1e6)/1e6,txt=x=>String(red(x)).replace('.',','),cat=()=>[...base().map(b=>({n:b[0],e:leeFormula(b[1]),hf:b[2]})),...otros().map(o=>({n:o[0],e:o[2],hf:o[3]}))];
 const de=k=>E.l.find(f=>f.id===k),val=k=>de(k).p,pon=(k,v)=>{de(k).p=v},nomb=k=>de(k).n,llenas=()=>E.l.filter(f=>f.n);
 const suma=()=>llenas().reduce((t,f)=>t+f.p,0),resto=()=>red(100-llenas().filter(f=>f.id!==E.x&&f.id!==E.d).reduce((t,f)=>t+f.p,0)); // resto: lo que se reparten x y el dependiente
 function lista(){const c=cat();return llenas().filter(f=>f.p>0).map(f=>({...c.find(z=>z.n===f.n),pct:f.p}))}
@@ -187,6 +189,7 @@ function upd(foco){r=cal();
  document.querySelectorAll('#car button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===String(E.c)));
  $('nc').textContent=(E.c==='auto'?'Automático: supone carbono cuando el signo del BO es −−. ':'Igual que el 0 o 1 de la hoja. ')+(r.bo<0&&!r.error?'Ahora se calcula '+(r.carbono?'con':'sin')+' carbono (signo '+r.signo.replace(/-/g,'−')+').':'');
  $('av').innerHTML=(r.error?[ERR[r.error]]:r.avisos.map(a=>AVI[a])).map(t=>`<p>${t}</p>`).join('');
+ const cd=llenas().filter(f=>camb[f.n]).map(f=>f.n);$('cd').hidden=!cd.length;$('cd').textContent='Con datos modificados por ti: '+cd.join(', ')+'.';
  const ko=!!r.error,z=(x,n)=>ko?'—':f(x,n);
  $('k').innerHTML=[['Balance de O₂, BO',r.bo===undefined?'—':(r.bo>=.005?'+':'')+f(Math.abs(r.bo)<.005?0:r.bo,2)+' %'],['Calor, Qv',z(r.qv,0)+(ko?'':' kJ/kg')],['Temperatura, T',z(r.T,0)+(ko?'':' K')],['Velocidad, D',z(r.D,0)+(ko?'':' m/s')]].map(a=>`<div>${a[0]}<b>${a[1]}</b></div>`).join('');
  $('gu').disabled=ko||mal;
@@ -244,9 +247,27 @@ function verC(){const v=E.x&&E.d;$('ba').disabled=!v;$('bd').textContent=v?`Se v
  v.onpointerleave=()=>{tip.hidden=true;cr.setAttribute('visibility','hidden')}}}
 $('ex').onchange=e=>{eje=e.target.value;verC()};
 // Ingredientes
-function verI(){$('tb').innerHTML=`<table><thead><tr><th>Nombre</th><th>Fórmula</th><th>ΔHºf (kJ/mol)</th><th>TMD (g/cm³)</th><th></th></tr></thead><tbody>${base().map((b,i)=>`<tr><td>${esc(b[0])}</td><td>${esc(b[1])}</td><td>${f(b[2],2)}</td><td>${b[3]?f(b[3],3):''}</td><td>${i>=BASE.length?`<button data-b="${i-BASE.length}" style="padding:0 8px" aria-label="Quitar ${esc(b[0])}">×</button>`:''}</td></tr>`).join('')}</tbody></table>`;
+let edita=false;
+const orig=n=>{const b=BASE.find(b=>b[0]===n);if(b)return{f:b[1],h:b[2],d:b[3]};const o=OTROS.find(o=>o[0]===n);return o?{h:o[3]}:null};
+function verI(){const hay=Object.keys(camb).length;$('ed').setAttribute('aria-pressed',edita);$('ed').textContent=edita?'Terminar la edición':'Editar los datos';$('ro').hidden=!hay;
+ const fila=(n,q,v,propio)=>{const o=orig(n),c=(k,t)=>{const dif=(q||k==='h')&&o&&camb[n]&&(v[k]??'')!==(o[k]??'');return`<td${dif?` class="m" title="Original: ${o[k]===undefined?'sin dato':k==='f'?esc(o[k]):txt(o[k])}"`:''}>${edita&&!(k!=='h'&&!q)?`<input type="text" data-e="${k}" data-n="${esc(n)}" aria-label="${{f:'Fórmula',h:'Entalpía de formación',d:'Densidad máxima'}[k]} de ${esc(n)}" value="${esc(v[k]===undefined?'':k==='f'?v[k]:txt(v[k]))}">`:t}</td>`};
+  return`<tr><td>${esc(n)}</td>${c('f',esc(v.f))}${c('h',f(v.h,2))}${c('d',v.d?f(v.d,3):'')}<td>${propio!==undefined?`<button data-b="${propio}" aria-label="Quitar ${esc(n)}">×</button>`:camb[n]?`<button data-o="${esc(n)}" aria-label="Volver al dato original de ${esc(n)}">Original</button>`:''}</td></tr>`};
+ $('tb').innerHTML=`<table><thead><tr><th>Nombre</th><th>Fórmula</th><th>ΔHºf (kJ/mol)</th><th>TMD (g/cm³)</th><th></th></tr></thead><tbody>${base().map((b,i)=>fila(b[0],true,{f:b[1],h:b[2],d:b[3]},i>=BASE.length?i-BASE.length:undefined)).join('')}<tr><th colspan="5">Sales, agua y aditivos</th></tr>${otros().map(o=>fila(o[0],false,{f:o[1],h:o[3]})).join('')}</tbody></table>`;
+ document.querySelectorAll('[data-e]').forEach(e=>{e.onchange=()=>cambia(e);e.onkeydown=v=>{if(v.key==='Enter')e.blur()}});
+ document.querySelectorAll('[data-o]').forEach(e=>e.onclick=()=>vuelve(e.dataset.o));
  document.querySelectorAll('[data-b]').forEach(e=>e.onclick=()=>{const[n]=mios.splice(+e.dataset.b,1);E.l=E.l.filter(f=>f.n!==n[0]);orden();guarda()})}
-function guarda(){try{localStorage.setItem('termo_ingredientes',JSON.stringify(mios))}catch(e){}verI();cierra();pinta()}
+function cambia(e){const n=e.dataset.n,k=e.dataset.e,t=e.value.trim(),mio=mios.find(b=>b[0]===n),b=base().find(b=>b[0]===n),v=b?{f:b[1],h:b[2],d:b[3]}:{h:otros().find(o=>o[0]===n)[3]},x=/^[−-]?\d+([.,]\d+)?$/.test(t)?num(t.replace('−','-')):NaN;
+ const mal=k==='f'?!leeFormula(t)&&'la fórmula debe llevar C, H, N y O, en ese orden y con sus números (0 si no hay)':k==='h'?!isFinite(x)&&'la entalpía debe ser un número':t&&!(x>0)&&'la densidad debe ser un número mayor que 0, o quedar vacía';
+ if(mal){$('ei').textContent=`${n}: ${mal}. No se ha cambiado.`;e.value=v[k]===undefined?'':k==='f'?v[k]:txt(v[k]);return}
+ v[k]=k==='f'?t.replace(/\s/g,''):t?x:undefined;
+ if(mio){mio[1]=v.f;mio[2]=v.h;mio[3]=v.d}else{const o=orig(n);if(['f','h','d'].every(i=>(v[i]??'')===(o[i]??'')))delete camb[n];else camb[n]=v}
+ $('ei').textContent=`${n}: cambio guardado en este navegador. Lo ya guardado en el compendio no se recalcula.`;guarda(false);
+ // se retoca solo la fila, para no perder el foco ni la pulsación en curso
+ const tr=e.closest('tr'),o=orig(n),u=tr.lastElementChild;if(!mio){e.parentElement.className=camb[n]&&(v[k]??'')!==(o[k]??'')?'m':'';if(!!camb[n]!==!!u.firstChild){u.innerHTML=camb[n]?`<button aria-label="Volver al dato original de ${esc(n)}">Original</button>`:'';if(camb[n])u.firstChild.onclick=()=>vuelve(n)}else if(camb[n])u.firstChild.onclick=()=>vuelve(n)}$('ro').hidden=!Object.keys(camb).length}
+const vuelve=n=>{delete camb[n];$('ei').textContent=`${n}: datos originales.`;guarda()};
+$('ed').onclick=()=>{edita=!edita;$('ei').textContent=edita?'Cambia el dato y pulsa Intro. Los cambios se aplican al momento y se guardan en este navegador.':'';verI()};
+$('ro').onclick=()=>{const n=Object.keys(camb).length;camb={};$('ei').textContent=`Restaurados los datos originales de ${n} ingrediente${n>1?'s':''}. Los que has añadido tú se conservan.`;guarda()};
+function guarda(tabla=true){try{localStorage.setItem('termo_ingredientes',JSON.stringify(mios));localStorage.setItem('termo_cambios',JSON.stringify(camb))}catch(e){}if(tabla)verI();cierra();pinta()}
 $('ia').onclick=()=>{const n=$('i0').value.trim(),q=$('i1').value.trim(),h=num($('i2').value.replace('−','-')),d=num($('i3').value);const m=!n?'Falta el nombre.':[...base(),...OTROS].some(b=>b[0].toLowerCase()===n.toLowerCase())?'Ya hay un ingrediente con ese nombre.':!leeFormula(q)?'La fórmula debe llevar C, H, N y O, en ese orden y con sus números (0 si no hay).':!isFinite(h)?'Falta la entalpía de formación.':'';
  $('im').textContent=m||`Añadido: ${n}.`;if(m)return;mios.push(d>0?[n,q,h,d]:[n,q,h]);['i0','i1','i2','i3'].forEach(i=>$(i).value='');guarda()};
 const tab=i=>{for(const j of[0,1,2]){$('t'+j).setAttribute('aria-selected',i===j);$('p'+j).hidden=i!==j}if(i===1)verC()};[0,1,2].forEach(i=>$('t'+i).onclick=()=>tab(i));

@@ -22,7 +22,8 @@ Apps interactivas para las clases de explosivos. Cada una es un único archivo H
 ## Sobre `calculo_termoquimico.html`
 
 - Puedes escribir una composición nueva, cargar una de los ejercicios o subir un CSV descargado de la propia app.
-- Las composiciones y los ingredientes que guardes quedan solo en tu navegador.
+- Puedes editar los datos de los ingredientes (fórmula, entalpía y densidad máxima) y volver a los originales.
+- Las composiciones, los ingredientes y los cambios que guardes quedan solo en tu navegador.
 - Hace barridos de un ingrediente, dibuja las gráficas y descarga los resultados en CSV.
 - El método, los datos y los cambios respecto a la hoja están en la pestaña **Ingredientes y método**.
 
