@@ -35,4 +35,4 @@ Son ficheros en formato binario de Excel:
 
 ## Apps
 
-En la carpeta [`apps`](apps) hay apps interactivas en HTML, que se abren con el navegador. Una de ellas, `calculo_termoquimico.html`, es la versión web de Pract_Termo.
+En la carpeta [`apps`](apps) hay apps interactivas en HTML, que se abren con el navegador. Una de ellas, `calculo_termoquimico.html`, «Termoquímica de explosivos», parte de Pract_Termo.
